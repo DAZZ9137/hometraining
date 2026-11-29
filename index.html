@@ -104,6 +104,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .timer{border-radius:14px;background:var(--ink);color:var(--bg);padding:9px 12px;flex:none}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tlabel{font-size:13px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgl{display:flex;gap:5px;flex:none}
 .wake{border:0;border-radius:999px;font-size:12px;font-weight:700;padding:0 10px;min-height:32px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);flex:none}
 .wake[aria-pressed=true]{background:#f5c542;color:#15211b}
 .dots{display:flex;gap:5px;flex:none}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}.dots i.on{background:var(--clay);border-color:var(--clay);opacity:1}
@@ -381,13 +382,13 @@ function setEx(i){
  if(paused)pose(0,0);
  $('info').innerHTML=`<div><div class="en">${ex.en}</div><h2>${ex.name}</h2>
  <div class="tags"><span>${ex.target}</span>${ex.eq?`<span class="g">준비물 · ${eqTxt(ex)}</span>`:''}${ex.bt?`<span class="bt">밴드 강도 · ${ex.bt}</span>`:''}</div></div>
- <div class="dose"><div><small>세트</small><strong>${ex.sets}<em>세트</em></strong></div><div><small>${ex.sec?'시간':'반복'}${ex.side?' · 좌우 각':''}</small><strong>${ex.sec||ex.reps}<em>${ex.sec?'초':'회'}</em></strong></div><div><small>휴식</small><strong>${ex.rest}<em>초</em></strong></div></div>
+ <div class="dose"><div><small>세트</small><strong>${ex.sets}<em>세트</em></strong></div><div><small>${ex.sec?'시간':'반복'}</small><strong>${ex.sec||ex.reps}<em>${ex.sec?'초':'회'}${ex.side?' · 좌우 각':''}</em></strong></div><div><small>휴식</small><strong>${ex.rest}<em>초</em></strong></div></div>
  <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
- <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><button class="wake" id="wake" aria-pressed="false"></button><span class="dots" id="dots"></span></div>
+ <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><span class="tgl"><button class="wake" id="voice" aria-pressed="false"></button><button class="wake" id="wake" aria-pressed="false"></button></span><span class="dots" id="dots"></span></div>
  <div class="tmain"><div class="big" id="big"></div><div class="ctrl"><button class="pri" id="go"></button><button class="sec" id="skip">건너뛰기</button><button class="sec" id="reset">처음</button></div></div>
  <div class="prog"><i id="pg"></i></div></div>`;
- renderStrip();resetT();wakeUI()}
+ renderStrip();resetT();wakeUI();voiceUI()}
 function choose(sid,cid){sp=SP.find(s=>s.id===sid)||SP[0];st.s=sp.id;
  if(sp.cats){cat=sp.cats.find(c=>c.id===cid)||sp.cats[0];st.c=cat.id}
  renderTop();if(sp.cats)setEx(st.i);store.set('hc-last2',st)}
@@ -401,7 +402,11 @@ function segs(e){const a=[];for(let s=1;s<=e.sets;s++){
  if(s<e.sets&&e.rest)a.push({k:'rest',set:s,dur:e.rest})}return a}
 function resetT(){T={s:segs(ex),i:-1,run:false,left:0,end:0,done:false,last:0};drawT()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function startSeg(i){T.i=i;const s=T.s[i];
+function startSeg(i){T.i=i;T.ms=0;const s=T.s[i],pv=T.s[i-1],pre=pv&&pv.k!=='rest'?'완료. ':'',nm=i===0?ex.name+'. ':'';
+ if(!s)say(`${ex.name} 완료`);
+ else if(s.k==='work')say(`${pre}${nm}${s.side?s.side+' ':''}${s.set}세트 ${ex.sec}초 시작`);
+ else if(s.k==='reps')say(`${pre}${nm}${s.set}세트 ${ex.side?'좌우 각 ':''}${ex.reps}회 시작`);
+ else say(`${pre}휴식 ${s.dur}초`);
  if(!s){T.done=true;T.run=false;if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);drawT();return}
  if(s.dur){T.left=s.dur*1000;T.end=Date.now()+T.left;T.run=true}else T.run=false;
  beep(s.k==='rest'?520:880,.18);drawT()}
@@ -420,12 +425,14 @@ function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
  $('go').textContent=T.done?'다시':!s?'시작':s.k==='reps'?'세트 완료':T.run?'일시정지':'계속'}
 setInterval(()=>{if(!T||!T.run)return;const rem=T.end-Date.now(),sec=Math.ceil(rem/1000);
  if(sec<=3&&sec>0&&sec!==T.last){T.last=sec;beep(660,.08)}
+ {const s=T.s[T.i];if(s&&s.k==='work'){const el=Math.floor((s.dur*1000-rem)/1000);if(el>0&&el%10===0&&el<s.dur&&el!==T.ms){T.ms=el;say(el+'초')}}}
  if(rem<=0){T.last=0;startSeg(T.i+1)}else drawT()},200);
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s){if(editing)return;st.i=0;choose(b.dataset.s,null)}
  else if(b.id==='wake'){wakeOn=!wakeOn;store.set('hc-wake',wakeOn);if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}
  else if(b.id==='theme'){theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('hc-theme',theme);applyTheme()}
+ else if(b.id==='voice'){voiceOn=!voiceOn;store.set('hc-voice',voiceOn);voiceUI();if(voiceOn)say('음성 안내 켬');else try{speechSynthesis.cancel()}catch(e){}}
  else if(b.id==='ordbtn'){editing=!editing;renderTop()}
  else if(b.dataset.c){st.i=0;choose(sp.id,b.dataset.c)}
  else if(b.dataset.i!==undefined)setEx(+b.dataset.i);
@@ -442,8 +449,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(T.done){resetT();startSeg(0)}
   else if(!s)startSeg(0);
   else if(s.k==='reps')startSeg(T.i+1);
-  else if(T.run){T.left=T.end-Date.now();T.run=false;drawT()}
-  else{T.end=Date.now()+T.left;T.run=true;drawT()}}
+  else if(T.run){T.left=T.end-Date.now();T.run=false;drawT();say('일시정지')}
+  else{T.end=Date.now()+T.left;T.run=true;drawT();say('계속')}}
 });
 /* 화면 켜짐 유지: 앱이 보이는 동안 유지, 다른 앱 갔다 오면 자동 재요청 */
 let wl=null,wakeOn=store.get('hc-wake',true);
@@ -451,11 +458,18 @@ const WSUP='wakeLock' in navigator;
 async function wakeReq(){if(!wakeOn||wl||!WSUP||document.visibilityState!=='visible')return;
  try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;wakeUI()})}catch(e){wl=null}wakeUI()}
 function wakeUI(){const b=$('wake');if(!b)return;
- b.textContent=!WSUP?'화면 켜짐 미지원':!wakeOn?'화면 켜짐 끔':wl?'☀ 화면 켜짐':'☀ 화면 켜짐 대기';
+ b.textContent=!WSUP?'☀ 미지원':!wakeOn?'☀ 끔':wl?'☀ 화면유지':'☀ 대기';
  b.setAttribute('aria-pressed',String(!!(wakeOn&&wl)));b.disabled=!WSUP;
  b.title=!WSUP?'이 브라우저는 화면 켜짐 유지를 지원하지 않습니다':'눌러서 켜기/끄기'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeReq()});
 document.addEventListener('pointerdown',()=>{if(!wl)wakeReq()},true);
+/* 음성 안내: 운동명·세트·시간·시작·일시정지·10초 단위 경과·완료·휴식 */
+let voiceOn=store.get('hc-voice',true),koV=null;
+const VSUP='speechSynthesis' in window;
+function pickV(){try{const v=speechSynthesis.getVoices();koV=v.find(x=>/^ko/i.test(x.lang))||null}catch(e){}}
+if(VSUP){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+function say(t){if(!voiceOn||!VSUP)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koV)u.voice=koV;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function voiceUI(){const b=$('voice');if(!b)return;b.textContent=!VSUP?'♪ 미지원':voiceOn?'♪ 음성':'♪ 끔';b.setAttribute('aria-pressed',String(VSUP&&voiceOn));b.disabled=!VSUP;b.title='음성 안내 켜기/끄기'}
 /* 종목 순서 드래그: 길게 누르거나 '순서' 버튼 → 편집 모드 */
 {const sb=$('sports');
  sb.addEventListener('contextmenu',e=>{if(e.target.closest('[data-s]'))e.preventDefault()});

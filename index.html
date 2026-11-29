@@ -182,6 +182,10 @@ body:not(.v-home) .home{display:none}
 .hbtns{display:flex;gap:6px}
 .hhead .on{background:var(--clay);border-color:var(--clay);color:#fff}
 .hhint{margin:-4px 0 10px;font-size:13px;color:var(--clayt);font-weight:700}
+.hgrip{position:absolute;left:4px;top:4px;z-index:2;padding:6px;touch-action:none;cursor:grab}
+.hgrip i{display:block;width:18px;height:11px;border-radius:2px;background:repeating-linear-gradient(to bottom,rgba(244,241,234,.8) 0 2.5px,transparent 2.5px 4.25px);opacity:.75}
+.htiles.editing .hgrip i{opacity:1;width:22px;height:13px;background:repeating-linear-gradient(to bottom,#fff 0 3px,transparent 3px 5px)}
+.htiles.editing .hgrip{background:rgba(0,0,0,.28);border-radius:8px}
 .htile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .htiles.editing .htile{touch-action:none;animation:wig .3s ease-in-out infinite;cursor:grab}
 .htiles .hdrag{animation:none!important;transform:scale(1.06);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:2}
@@ -777,7 +781,7 @@ function renderHome(){const act=SP.filter(s=>s.cats),soon=SP.filter(s=>!s.cats),
   if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
  $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?'<p class="hhint">종목 타일을 끌어서 원하는 위치에 놓으세요</p>':''}${res}
- <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}">${thumb(REP[s.id]||s.cats[0].ex[0])}<b>${s.name}</b><small>${s.cats.length}분류 · 운동 ${nEx(s)}개</small></button>`).join('')}</div>
+ <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${thumb(REP[s.id]||s.cats[0].ex[0])}<b>${s.name}</b><small>${s.cats.length}분류 · 운동 ${nEx(s)}개</small></button>`).join('')}</div>
  ${soon.length?`<p class="hsoon">준비 중: ${soon.map(s=>s.name).join(' · ')}</p>`:''}
  <div class="hsec"><h3>${S.name}</h3><span>${S.cats.length}개 분류 · 운동 순서대로 · 누르면 바로 시작</span></div>
  <div class="hgrid">${S.cats.map((c,ci)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
@@ -788,6 +792,7 @@ function renderHome(){const act=SP.filter(s=>s.cats),soon=SP.filter(s=>!s.cats),
 {const H=$('home');
  H.addEventListener('contextmenu',e=>{if(e.target.closest('.htile'))e.preventDefault()});
  H.addEventListener('pointerdown',e=>{const t=e.target.closest('.htile');if(!t)return;
+  if(!hedit&&e.target.closest('.hgrip')){hedit=true;$('htiles').classList.add('editing');const o=$('hord');o.textContent='완료';o.classList.add('on');document.querySelector('.hhead h2').textContent='종목 순서 바꾸기'}
   if(hedit){hdrag=t;try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add('hdrag');e.preventDefault();return}
   H._p=[e.clientX,e.clientY];clearTimeout(hlp);hlp=setTimeout(()=>{hlp=null;hedit=true;renderHome();try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},550)});
  H.addEventListener('pointermove',e=>{

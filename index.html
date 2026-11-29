@@ -147,6 +147,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .dots{display:flex;gap:5px;flex:none}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}.dots i.on{background:var(--clay);border-color:var(--clay);opacity:1}
 .tmain{display:flex;align-items:center;gap:10px;margin-top:3px}
 .big{font:700 clamp(40px,6vw,60px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;flex:none;min-width:2.6ch}
+.big small{font:600 .3em/1 "Pretendard",sans-serif;margin-left:3px;opacity:.85}
 .big.rest{color:light-dark(#7fd3a3,#1d6b43)}
 .big.prep{color:light-dark(#f5c542,#b5461a)}
 .ctrl{display:flex;gap:6px;flex:1 1 auto}
@@ -284,6 +285,7 @@ body:not(.v-home) .home{display:none}
  <div class="srow"><span>음성 속도</span><div class="seg" data-key="rate"><button data-v="0.9">느리게</button><button data-v="1.05">보통</button><button data-v="1.25">빠르게</button></div></div>
  <div class="srow"><span>남은 시간 안내<small>"20초 남음, 10초 남음…" 알려주는 간격</small></span><div class="seg" data-key="gap"><button data-v="10">10초</button><button data-v="15">15초</button><button data-v="30">30초</button><button data-v="0">안 함</button></div></div>
  <div class="srow"><span>반복 운동 카운트<small>자동: 그림 속도에 맞춰 횟수를 세어줌</small></span><div class="seg" data-key="rmode"><button data-v="auto">자동</button><button data-v="manual">수동</button></div></div>
+ <div class="srow"><span>자동 연속 진행<small>운동이 끝나면 10초 뒤 다음 운동을 자동 시작</small></span><div class="seg" data-key="auto"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
  <div class="srow"><span>반복 속도 기본값<small>1회 기준 시간 배율 (×1.0 = 보통)</small></span><span class="spd"><button id="cfgDn" aria-label="느리게">−</button><b id="cfgSpdV"></b><button id="cfgUp" aria-label="빠르게">+</button></span></div>
  <div class="srow"><span>화면켜짐유지<small>앱 시작 시 기본 상태</small></span><div class="seg" data-key="wake"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
  <div class="srow"><span>화면 테마</span><div class="seg" data-key="theme"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
@@ -546,7 +548,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const today='hc-done-'+new Date().toLocaleDateString('sv');
 let done=store.get(today,[]);
 /* 화면 테마: 자동(기기 설정) → 라이트 → 다크 */
-const cfg={voice:true,wake:true,theme:'auto',rate:1.05,gap:10,rmode:'auto',spd:1,...store.get('hc-cfg',{})};
+const cfg={voice:true,wake:true,theme:'auto',rate:1.05,gap:10,rmode:'auto',spd:1,auto:false,...store.get('hc-cfg',{})};
 const SPDS=[.5,.6,.75,.9,1,1.15,1.3,1.5,1.75,2];let spd=cfg.spd;
 const stepSpd=(v,d)=>{let i=SPDS.findIndex(x=>Math.abs(x-v)<.01);if(i<0)i=SPDS.indexOf(1);return SPDS[Math.max(0,Math.min(SPDS.length-1,i+d))]};
 const CNT=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
@@ -706,33 +708,34 @@ function adjDose(f,d){if(T&&T.i>=0&&!T.done)return;const[st_,mn,mx]=DSTEP[f],id=
  const o={...(DOSE[id]||{}),[f]:v};if(v===X[id][f])delete o[f];if(Object.keys(o).length)DOSE[id]=o;else delete DOSE[id];store.set('hc-dose',DOSE);
  ex=exOf(id);resetT();renderTop()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function startSeg(i){if(i===0){setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?(repDone?cnt(ex.reps)+'. 완료. ':'완료. '):'';
- if(!s)say(`${repDone?cnt(ex.reps)+'. ':''}${ex.name} 완료`);
+function startSeg(i){if(i===0){setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?('완료. '):'';
+ if(!s)say(`${ex.name} 완료${cfg.auto&&cat.ex[st.i+1]?'. 10초 후 '+exOf(cat.ex[st.i+1]).name:''}`);
  else if(s.k==='prep')say(s.sw?`${pre}${s.sw} 준비`:`${ex.name}. ${(ex.prep||5)>5?'기구 세팅':'준비'}`);
  else if(s.k==='work')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else if(s.k==='reps')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else say(`${pre}휴식 ${s.dur}초`);
- if(!s){T.done=true;setTimeout(doseUI);T.run=false;if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);drawT();return}
+ if(!s){T.done=true;setTimeout(doseUI);T.run=false;if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);if(cfg.auto&&cat.ex[st.i+1])T.autoAt=Date.now()+10000;drawT();return}
  if(s.dur){T.left=s.dur*1000;T.end=Date.now()+T.left;T.run=true}else T.run=false;
  if(s.k==='reps'&&cfg.rmode==='auto'){T.rp=0;T.rpAt=Date.now();T.run=true;T.lc=0}
  if(s.k!=='prep')beep(s.k==='rest'?520:880,.18);drawT()}
 function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
  let lab,val,pg=0;
- if(T.done){const nx=cat.ex[st.i+1];lab=nx?`완료 — 다음: ${exOf(nx).name}`:'이 분류 운동을 모두 마쳤어요';val='완료'}
+ if(T.done){const nx=cat.ex[st.i+1];lab=nx?(T.autoAt?`자동 진행 · ${Math.max(0,Math.ceil((T.autoAt-Date.now())/1000))}초 후 ${exOf(nx).name}`:`완료 — 다음: ${exOf(nx).name}`):'이 분류 운동을 모두 마쳤어요';val='완료'}
  else if(!s){lab='준비 — 시작을 누르세요';val=ex.sec?fmt(ex.sec)+'초':ex.reps+'회'}
  else{const rem=T.run?T.end-Date.now():T.left;
-  if(s.k==='reps'){if(cfg.rmode==='auto'){const r=repNow();val=`${Math.min(ex.reps,Math.floor(r))}/${ex.reps}`;pg=r/ex.reps;lab=`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''} · 1회 ${(repMs()/1000).toFixed(1)}초`}else{lab=`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''} · 끝나면 '완료'`;val=ex.reps+'회'}}
+  if(s.k==='reps'){if(cfg.rmode==='auto'){const r=repNow(),c=Math.min(ex.reps,Math.floor(r));val=`${ex.reps-c}<small>회 남음</small>`;pg=r/ex.reps;lab=`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''} · ${c}/${ex.reps}회 · 1회 ${(repMs()/1000).toFixed(1)}초`}else{lab=`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''} · 끝나면 '완료'`;val=ex.reps+'회'}}
   else if(s.k==='prep'){const c=Math.max(0,Math.ceil(rem/1000));lab=s.sw?`전환 · ${s.sw} 준비 (세트 ${s.set}/${ex.sets})`:`${(ex.prep||5)>5?'기구 세팅':'준비'} · ${ex.name}`;val=c>3?'준비':String(c);pg=1-rem/(s.dur*1000)}
   else{val=fmt(Math.max(0,Math.ceil(rem/1000)));pg=1-rem/(s.dur*1000);
    lab=s.k==='rest'?`휴식 · 다음 세트 ${s.set+1}/${ex.sets}`:`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''}`}}
- $('tl').textContent=lab;big.textContent=val;big.classList.toggle('rest',!!s&&s.k==='rest'&&!T.done);big.classList.toggle('prep',!!s&&s.k==='prep'&&!T.done);
+ $('tl').textContent=lab;big.innerHTML=val;big.classList.toggle('rest',!!s&&s.k==='rest'&&!T.done);big.classList.toggle('prep',!!s&&s.k==='prep'&&!T.done);
  $('pg').style.width=Math.min(100,pg*100)+'%';
  const fin=T.done?ex.sets:!s?0:s.k==='rest'?s.set:s.set-1;
  $('dots').innerHTML=Array.from({length:ex.sets},(_,i)=>`<i class="${i<fin?'on':''}"></i>`).join('');
  $('skip').textContent=T.done?'↺ 다시':'건너뛰기';
- $('go').textContent=T.done?(st.i<cat.ex.length-1?'다음 운동 ›':'완료 · 홈으로'):!s?'시작':s.k==='reps'&&cfg.rmode!=='auto'?'완료':T.run?'일시정지':'계속'}
+ $('go').textContent=T.done?(st.i<cat.ex.length-1?(T.autoAt?'바로 시작 ›':'다음 운동 ›'):'완료 · 홈으로'):!s?'시작':s.k==='reps'&&cfg.rmode!=='auto'?'완료':T.run?'일시정지':'계속'}
+setInterval(()=>{if(T&&T.done&&T.autoAt){const n=Math.ceil((T.autoAt-Date.now())/1000);if(n<=0){T.autoAt=0;setEx(st.i+1);startSeg(0)}else{if(n<=3&&n!==T.last){T.last=n;if(voiceOn&&VSUP)say(['','하나','둘','셋'][n]);else beep(660,.08)}drawT()}}},250);
 setInterval(()=>{if(!T||!T.run)return;
- {const s=T.s[T.i];if(s&&s.k==='reps'){const r=repNow(),c=Math.floor(r);if(c>T.lc){T.lc=c;if(c<ex.reps)say(cnt(c))}if(r>=ex.reps)startSeg(T.i+1);else drawT();return}}
+ {const s=T.s[T.i];if(s&&s.k==='reps'){const r=repNow(),c=Math.floor(r);if(c>T.lc){T.lc=c;const L=ex.reps-c;if(c<ex.reps)say(ex.reps>=6&&L<=3?['','마지막','두 개','세 개 남음'][L]:L===1?'마지막':cnt(c))}if(r>=ex.reps)startSeg(T.i+1);else drawT();return}}
  const rem=T.end-Date.now(),sec=Math.ceil(rem/1000);
  {const k=T.s[T.i]&&T.s[T.i].k,lim=k==='prep'?3:5;if(sec<=lim&&sec>0&&sec!==T.last){T.last=sec;if(voiceOn&&VSUP)say(['','하나','둘','셋','넷','다섯'][sec]);else beep(660,.08)}}
  {const s=T.s[T.i];if(s&&s.k==='work'&&cfg.gap){const r=Math.ceil(rem/1000);if(r>5&&r<s.dur&&r%cfg.gap===0&&r!==T.ms){T.ms=r;say((r>=60?Math.floor(r/60)+'분'+(r%60?' '+r%60+'초':''):r+'초')+' 남음')}}}
@@ -758,7 +761,7 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='setclose')closeSet();
  else if(b.id==='ordgo'){closeSet();if(view==='home'){hedit=true;renderHome()}else{editing=true;renderTop()}}
  else if(b.id==='resetdone'){if(b.dataset.arm){done=[];store.set(today,done);renderStrip();b.textContent='초기화됨';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='한 번 더 누르면 초기화'}}
- else if(b.closest('.seg')){const k=b.closest('.seg').dataset.key,v=b.dataset.v;cfg[k]=k==='theme'||k==='rmode'?v:(k==='voice'||k==='wake')?v==='1':+v;store.set('hc-cfg',cfg);
+ else if(b.closest('.seg')){const k=b.closest('.seg').dataset.key,v=b.dataset.v;cfg[k]=k==='theme'||k==='rmode'?v:(k==='voice'||k==='wake'||k==='auto')?v==='1':+v;store.set('hc-cfg',cfg);
   if(k==='theme')applyTheme();if(k==='voice'){voiceOn=cfg.voice;voiceUI()}if(k==='wake'){wakeOn=cfg.wake;if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}if(k==='rate')say('음성 속도 확인');if(k==='rmode')resetT();segUI()}
  else if(b.id==='voice'){voiceOn=!voiceOn;voiceUI();if(voiceOn)say('음성안내 켬');else try{speechSynthesis.cancel()}catch(e){}}
  else if(b.id==='ordbtn'){editing=!editing;renderTop()}
@@ -769,12 +772,12 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='prev')setEx(st.i-1);
  else if(b.id==='next')setEx(st.i+1);
  else if(b.id==='reset')resetT();
- else if(b.id==='skip'){if(T.done){resetT();startSeg(0)}else startSeg(T.i+1)}
+ else if(b.id==='skip'){if(T.done){T.autoAt=0;resetT();startSeg(0)}else startSeg(T.i+1)}
  else if(b.id==='go'){
   if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   wakeReq();
   const s=T.s[T.i];
-  if(T.done){if(st.i<cat.ex.length-1){setEx(st.i+1);startSeg(0)}else setView('home')}
+  if(T.done){if(st.i<cat.ex.length-1){const a=T.autoAt;setEx(st.i+1);if(a)startSeg(0)}else setView('home')}
   else if(!s)startSeg(0);
   else if(s.k==='reps'&&cfg.rmode!=='auto')startSeg(T.i+1);
   else if(s.k==='reps'){if(T.run){T.rp=repNow();T.run=false;say('일시정지')}else{T.rpAt=Date.now();T.run=true;say('계속')}drawT()}
@@ -800,7 +803,7 @@ if(VSUP){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
 function say(t){if(!voiceOn||!VSUP)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koV)u.voice=koV;u.rate=cfg.rate;speechSynthesis.speak(u)}catch(e){}}
 function voiceUI(){const b=$('voice');if(!b)return;b.textContent=!VSUP?'음성안내 미지원':voiceOn?'음성안내 켬':'음성안내 끔';b.setAttribute('aria-pressed',String(VSUP&&voiceOn));b.disabled=!VSUP;b.title='음성 안내 켜기/끄기'}
 /* 설정 창 */
-function segUI(){document.querySelectorAll('#setm .seg').forEach(s=>{const k=s.dataset.key,cur=k==='voice'||k==='wake'?(cfg[k]?'1':'0'):String(cfg[k]);s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===cur)))})}
+function segUI(){document.querySelectorAll('#setm .seg').forEach(s=>{const k=s.dataset.key,cur=k==='voice'||k==='wake'||k==='auto'?(cfg[k]?'1':'0'):String(cfg[k]);s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===cur)))})}
 function hideUI(){const v=$('vchips');if(v)v.innerHTML=SP.map(s=>`<button data-unhide="${s.id}" aria-pressed="${!HIDE.includes(s.id)}">${HIDE.includes(s.id)?'＋ ':'✓ '}${s.name}</button>`).join('')}
 function openSet(){segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setclose').focus()}
 function closeSet(){$('setm').hidden=true}

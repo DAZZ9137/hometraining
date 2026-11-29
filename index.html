@@ -733,8 +733,8 @@ function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
 setInterval(()=>{if(!T||!T.run)return;
  {const s=T.s[T.i];if(s&&s.k==='reps'){const r=repNow(),c=Math.floor(r);if(c>T.lc){T.lc=c;if(c<ex.reps)say(cnt(c))}if(r>=ex.reps)startSeg(T.i+1);else drawT();return}}
  const rem=T.end-Date.now(),sec=Math.ceil(rem/1000);
- if(sec<=3&&sec>0&&sec!==T.last){T.last=sec;const k=T.s[T.i]&&T.s[T.i].k;if(voiceOn&&VSUP&&(k==='prep'||k==='rest'))say(['','하나','둘','셋'][sec]);else beep(660,.08)}
- {const s=T.s[T.i];if(s&&s.k==='work'&&cfg.gap){const r=Math.ceil(rem/1000);if(r>3&&r<s.dur&&r%cfg.gap===0&&r!==T.ms){T.ms=r;say((r>=60?Math.floor(r/60)+'분'+(r%60?' '+r%60+'초':''):r+'초')+' 남음')}}}
+ {const k=T.s[T.i]&&T.s[T.i].k,lim=k==='prep'?3:5;if(sec<=lim&&sec>0&&sec!==T.last){T.last=sec;if(voiceOn&&VSUP)say(['','하나','둘','셋','넷','다섯'][sec]);else beep(660,.08)}}
+ {const s=T.s[T.i];if(s&&s.k==='work'&&cfg.gap){const r=Math.ceil(rem/1000);if(r>5&&r<s.dur&&r%cfg.gap===0&&r!==T.ms){T.ms=r;say((r>=60?Math.floor(r/60)+'분'+(r%60?' '+r%60+'초':''):r+'초')+' 남음')}}}
  if(rem<=0){T.last=0;startSeg(T.i+1)}else drawT()},200);
 
 document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]');if(hd){const id=hd.dataset.hide;if(!HIDE.includes(id))HIDE.push(id);store.set('hc-hidden',HIDE);if(hsel===id)hsel=null;renderHome();renderTop();return}

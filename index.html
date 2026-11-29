@@ -50,8 +50,10 @@ button:disabled{opacity:.35;cursor:default}
 .cats button[aria-pressed=true]{background:var(--clay);box-shadow:none;color:#fff}
 .cats button[aria-pressed=true] span{color:#fff;opacity:.9}
 .themeb{flex:none;border:0;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.08);min-height:40px;padding:0 11px;font-size:13px;font-weight:700;white-space:nowrap}
-.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex:none}
-.pbar{width:70px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);flex:none;margin-bottom:-2px}
+.meta b{color:var(--ink);font-weight:700}
+.meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{flex:0 1 120px;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--grass)}
 /* 3단: 운동 */
 .strip{display:flex;gap:2px;overflow-x:auto;padding:4px 12px 0;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:10px}
@@ -148,7 +150,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
  .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px}
 }
 @media (max-width:699px){
- .en,.meta{display:none}
+ .en{display:none}
  .why{font-size:14px}
  .dose div{display:flex;align-items:baseline;gap:6px;padding:5px 8px}
  .dose small{font-size:11px}
@@ -158,7 +160,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
-<div class="row2" id="row2"><div class="cats" id="cats"></div><div class="meta" id="meta"></div></div>
+<div class="row2" id="row2"><div class="cats" id="cats"></div></div>
 <div class="strip" id="strip"></div>
 <div class="main" id="main">
   <section class="stage" aria-label="운동 자세 그림">
@@ -381,7 +383,7 @@ function frame(now){
   let e=ex.loop?u:Math.min(1,Math.max(0,(u-hold)/(1-hold*1.5)));e=e*e*(3-2*e);pose(si,e)}
  requestAnimationFrame(frame)}
 
-const estimate=e=>e.sets*(e.sec?e.sec:e.reps*3)*(e.side?2:1)+e.rest*(e.sets-1)+20;
+const estimate=e=>e.sets*(e.sec?e.sec:e.reps*3)*(e.side?2:1)+(e.sec&&e.side?e.sets*5:0)+e.rest*(e.sets-1)+20;
 const catMin=cs=>Math.max(1,Math.round(cs.reduce((a,c)=>a+c.ex.reduce((b,id)=>b+estimate(X[id]),0),0)/60));
 const eqTxt=e=>(e.eq||[]).map(q=>EQ[q]).join('·');
 function renderTop(){
@@ -395,7 +397,7 @@ function renderTop(){
  renderStrip()}
 function renderStrip(){
  const n=cat.ex.length,d=cat.ex.filter(id=>done.includes(id)).length;
- $('meta').innerHTML=`<span>${cat.sub} · 오늘 ${d}/${n}</span><span class="pbar"><i style="width:${d/n*100}%"></i></span>`;
+ if($('meta'))$('meta').innerHTML=`<span>오늘 <b>${d}/${n}</b> 완료 · ${cat.name} · ${cat.sub}</span><span class="pbar"><i style="width:${d/n*100}%"></i></span>`;
  const common=Object.keys(EQ).filter(e=>cat.ex.every(id=>(X[id].eq||[]).includes(e)));
  $('strip').innerHTML=cat.ex.map((id,i)=>`<button data-i="${i}" aria-current="${i===st.i}"><b>${i+1}</b>${X[id].name}${(()=>{const q=(X[id].eq||[]).filter(e=>!common.includes(e));return q.length?`<span class="eq">${q.map(e=>EQ[e]).join('·')}</span>`:''})()}${done.includes(id)?'<span class="ok" aria-label="완료">✓</span>':''}</button>`).join('');
  const c=$('strip').querySelector('[aria-current=true]');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -412,6 +414,7 @@ function setEx(i){
  <div class="dose"><div><small>세트</small><strong>${ex.sets}<em>세트</em></strong></div><div><small>${ex.sec?'시간':'반복'}</small><strong>${ex.sec||ex.reps}<em>${ex.sec?'초':'회'}${ex.side?' · 좌우 각':''}</em></strong></div><div><small>휴식</small><strong>${ex.rest}<em>초</em></strong></div></div>
  <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
+ <div class="meta" id="meta"></div>
  <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><span class="dots" id="dots"></span></div>
  <div class="tmain"><div class="big" id="big"></div><div class="ctrl"><button class="pri" id="go"></button><button class="sec" id="skip">건너뛰기</button><button class="sec" id="reset">처음</button></div></div>
  <div class="prog"><i id="pg"></i></div>
@@ -425,14 +428,14 @@ function choose(sid,cid){sp=SP.find(s=>s.id===sid)||SP[0];st.s=sp.id;
 let T,ac;
 const fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);
 function segs(e){const a=[{k:'prep',set:1,dur:5}];for(let s=1;s<=e.sets;s++){
- if(e.sec)(e.side?['왼쪽','오른쪽']:['']).forEach(sd=>a.push({k:'work',set:s,side:sd,dur:e.sec}));
+ if(e.sec){if(e.side)a.push({k:'work',set:s,side:'왼쪽',dur:e.sec},{k:'prep',set:s,dur:5,sw:'오른쪽'},{k:'work',set:s,side:'오른쪽',dur:e.sec});else a.push({k:'work',set:s,side:'',dur:e.sec})}
  else a.push({k:'reps',set:s});
  if(s<e.sets&&e.rest)a.push({k:'rest',set:s,dur:e.rest})}return a}
 function resetT(){T={s:segs(ex),i:-1,run:false,left:0,end:0,done:false,last:0};drawT()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function startSeg(i){T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',pre=pv&&pv.k!=='rest'&&!afterPrep?'완료. ':'';
  if(!s)say(`${ex.name} 완료`);
- else if(s.k==='prep')say(`${ex.name}. 준비`);
+ else if(s.k==='prep')say(s.sw?`${pre}${s.sw} 준비`:`${ex.name}. 준비`);
  else if(s.k==='work')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else if(s.k==='reps')say(afterPrep?`시작. ${ex.side?'좌우 각 ':''}${ex.reps}회`:`${pre}${s.set}세트 ${ex.side?'좌우 각 ':''}${ex.reps}회 시작`);
  else say(`${pre}휴식 ${s.dur}초`);
@@ -445,7 +448,7 @@ function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
  else if(!s){lab='준비 — 시작을 누르세요';val=ex.sec?fmt(ex.sec)+'초':ex.reps+'회'}
  else{const rem=T.run?T.end-Date.now():T.left;
   if(s.k==='reps'){lab=`세트 ${s.set}/${ex.sets} · 끝나면 '세트 완료'`;val=(ex.side?'좌우 ':'')+ex.reps+'회'}
-  else if(s.k==='prep'){const c=Math.max(0,Math.ceil(rem/1000));lab=`준비 · ${ex.name}`;val=c>3?'준비':String(c);pg=1-rem/(s.dur*1000)}
+  else if(s.k==='prep'){const c=Math.max(0,Math.ceil(rem/1000));lab=s.sw?`전환 · ${s.sw} 준비 (세트 ${s.set}/${ex.sets})`:`준비 · ${ex.name}`;val=c>3?'준비':String(c);pg=1-rem/(s.dur*1000)}
   else{val=fmt(Math.max(0,Math.ceil(rem/1000)));pg=1-rem/(s.dur*1000);
    lab=s.k==='rest'?`휴식 · 다음 세트 ${s.set+1}/${ex.sets}`:`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''}`}}
  $('tl').textContent=lab;big.textContent=val;big.classList.toggle('rest',!!s&&s.k==='rest'&&!T.done);big.classList.toggle('prep',!!s&&s.k==='prep'&&!T.done);

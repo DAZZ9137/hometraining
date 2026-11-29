@@ -449,6 +449,25 @@ k_bfly:{name:'나비 자세',en:'Butterfly stretch',target:'내전근·고관절
 k_tree:{name:'나무 자세',en:'Tree pose',target:'균형·고관절',why:'한 발로 서서 나무처럼 버티는 요가 자세. 아이와 함께 오래 버티기 놀이로 좋습니다.',steps:['한 발로 서서 반대 발바닥을 종아리나 허벅지 안쪽에 댄다','두 손을 가슴 앞에 모은다','균형이 잡히면 팔을 머리 위로 뻗는다'],sets:2,sec:20,side:1,rest:10,tip:'무릎 관절 위에는 발을 대지 않는다',hl:['legs'],cap:['모으기','팔 위로'],...FO([{lL:[4,4],lR:[70,-110],sR:[.6,.8],aL:[-30,-150],aR:[-30,-150],uL:[.8,.8],uR:[.8,.8]},{lL:[4,4],lR:[70,-110],sR:[.6,.8],aL:[172,178],aR:[172,178]}])}
 });
 
+/* ===== 필라테스 (매트, 기구 없음) ===== */
+const SUP={t:-90,h:20,ln:[90,90],lf:[90,90],an:[90,90],af:[90,90]},CURL={t:-72,h:25};
+Object.assign(X,{
+pl_pc:{name:'펠빅 컬',en:'Pelvic curl',target:'둔근·햄스트링·척추 분절',why:'꼬리뼈부터 척추를 한 마디씩 말아 올리며 골반·허리의 움직임을 깨우는 필라테스 첫 동작입니다.',steps:['누워서 무릎을 세우고 팔은 몸 옆에','숨을 내쉬며 꼬리뼈부터 엉덩이·허리·등 순서로 말아 올린다','어깨~무릎 일직선에서 숨을 들이마신다','내쉬며 등 → 허리 → 엉덩이 순서로 내려온다'],sets:1,reps:8,rest:0,rs:6,tip:'허리를 꺾어 올리지 말고 한 마디씩',hl:['legs','torso'],cap:['누운 자세','말아 올리기'],k:[{t:-90,h:20,ln:[135,45],lf:[135,45],an:[90,90],af:[90,90]},{x:-5,t:-115,h:30,ln:[100,34],lf:[100,34],an:[90,90],af:[90,90]}]},
+pl_hund:{name:'헌드레드',en:'The hundred',target:'복부 심부·호흡',why:'머리와 다리를 든 채 팔을 위아래로 빠르게 펌핑하며 코어 지구력과 호흡을 기르는 대표 동작입니다.',steps:['누워서 다리를 테이블탑(또는 45° 위로 뻗기)','머리·어깨를 말아 올리고 팔을 바닥과 평행하게 뻗는다','5번 들이마시고 5번 내쉬며 팔을 작게 위아래로 펌핑','10호흡 = 100회'],sets:1,sec:100,rest:0,tempo:.35,tip:'목이 아프면 머리를 내리고 진행. 허리는 바닥에 붙인다',hl:['torso'],cap:['펌핑 위','펌핑 아래'],k:[w(CURL,{ln:[125,125],lf:[125,125],an:[84,84],af:[84,84]}),w(CURL,{ln:[125,125],lf:[125,125],an:[96,96],af:[96,96]})]},
+pl_sls:{name:'싱글 레그 스트레치',en:'Single leg stretch',target:'복부·고관절 협응',why:'상체를 말아 든 채 다리를 번갈아 접고 뻗으며 복부 안정성을 기릅니다.',steps:['머리·어깨를 말아 올리고 한 무릎을 가슴 쪽으로','반대 다리는 45° 위로 뻗는다','숨에 맞춰 다리를 번갈아 바꾼다'],sets:2,reps:10,rest:15,rs:2,tip:'골반이 좌우로 흔들리지 않게',hl:['torso','legs'],cap:['오른쪽','왼쪽'],k:[w(CURL,{ln:[118,118],lf:[205,95],an:[150,170],af:[150,170]}),w(CURL,{lf:[118,118],ln:[205,95],an:[150,170],af:[150,170]})]},
+pl_ru:{name:'롤업',en:'Roll up',target:'복부·척추 유연성',why:'누운 자세에서 척추를 한 마디씩 말아 일어나 앞으로 숙이고, 다시 한 마디씩 내려가는 동작입니다.',steps:['누워서 팔을 천장으로 뻗는다','턱을 당기고 등을 둥글게 말며 천천히 일어난다','발끝 쪽으로 손을 뻗어 C자로 숙인다','거꾸로 한 마디씩 굴러 내려간다'],sets:1,reps:6,rest:0,rs:7,tempo:2,tip:'반동 금지. 어려우면 무릎을 살짝 굽힌다',hl:['torso'],cap:['누움','말아 오르기','숙이기'],k:[w(SUP,{an:[180,180],af:[180,180]}),w(SUP,{t:-35,h:15,an:[110,110],af:[110,110]}),w(SUP,{t:55,h:20,an:[80,80],af:[80,80]})]},
+pl_circ:{name:'싱글 레그 서클',en:'Single leg circle',target:'고관절 가동성·코어 안정',why:'한 다리로 천장에 원을 그리며 골반을 흔들림 없이 고정하는 능력을 기릅니다.',steps:['누워서 한 다리를 천장으로 뻗는다','골반을 고정한 채 다리로 작은 원을 그린다','5회 후 반대 방향, 다리 바꾸기'],sets:1,reps:5,side:1,rest:0,rs:4,tip:'원의 크기보다 골반 고정이 우선',hl:['legs'],loop:1,tempo:1,cap:['위','앞','위','뒤'],k:[w(SUP,{ln:[180,180]}),w(SUP,{ln:[150,150]}),w(SUP,{ln:[180,180]}),w(SUP,{ln:[205,205]}),w(SUP,{ln:[180,180]})]},
+pl_ball:{name:'롤링 라이크 어 볼',en:'Rolling like a ball',target:'복부·척추 마사지',why:'몸을 공처럼 말아 앞뒤로 구르며 등 근육을 풀고 균형 감각을 기릅니다.',steps:['앉아서 무릎을 가슴으로 당겨 정강이를 잡는다','발을 살짝 들어 꼬리뼈로 균형','숨을 들이마시며 어깨까지 뒤로 구른다','내쉬며 처음 균형 자세로 돌아온다'],sets:1,reps:8,rest:0,rs:3,tip:'목이나 머리까지 구르지 않는다. 매트 필수',hl:['torso'],cap:['균형','구르기'],k:[{t:-25,h:25,ln:[155,25],lf:[155,25],an:[130,40],af:[130,40]},{t:-95,h:35,ln:[205,95],lf:[205,95],an:[180,80],af:[180,80]}]},
+pl_dls:{name:'더블 레그 스트레치',en:'Double leg stretch',target:'복부 전체',why:'몸을 작게 말았다가 팔다리를 크게 뻗어 코어가 버티는 힘을 기릅니다.',steps:['머리·어깨를 말아 올리고 두 무릎을 가슴으로','들이마시며 팔은 머리 위로, 다리는 45° 앞으로 동시에 뻗기','내쉬며 팔로 원을 그려 무릎을 다시 감싼다'],sets:1,reps:8,rest:0,rs:4,tip:'뻗을 때 허리가 뜨면 다리를 더 높게',hl:['torso','legs'],cap:['모으기','뻗기'],k:[w(CURL,{ln:[195,95],lf:[195,95],an:[150,100],af:[150,100]}),w(CURL,{ln:[122,122],lf:[122,122],an:[258,262],af:[258,262]})]},
+pl_ss:{name:'스파인 스트레치 포워드',en:'Spine stretch forward',target:'척추 굴곡·햄스트링',why:'앉아서 척추를 위에서부터 둥글게 말아 숙이며 등과 다리 뒤를 함께 늘립니다.',steps:['다리를 골반보다 넓게 뻗고 허리를 세워 앉는다','팔을 앞으로 뻗는다','머리부터 등을 둥글게 말며 앞으로 숙인다','엉덩이부터 다시 쌓아 올리듯 세운다'],sets:1,reps:6,rest:0,rs:6,tip:'엉덩이가 뒤로 밀리지 않게 바닥에 고정',hl:['torso'],cap:['세우기','숙이기'],k:[{t:0,ln:[90,90],lf:[90,90],an:[88,88],af:[88,88]},{t:55,h:35,ln:[90,90],lf:[90,90],an:[78,78],af:[78,78]}]},
+pl_saw:{name:'쏘우',en:'The saw',target:'흉추 회전·햄스트링',why:'앉아서 몸을 돌려 반대 발끝을 톱질하듯 뻗으며 회전과 유연성을 함께 기릅니다.',steps:['다리를 넓게 뻗고 팔을 옆으로(T자)','상체를 한쪽으로 돌린다','앞손 새끼손가락으로 반대 발 바깥을 톱질하듯 뻗고 뒷손은 뒤로','세워서 반대쪽'],sets:1,reps:5,side:1,rest:0,rs:5,tip:'엉덩이가 바닥에서 뜨지 않게',hl:['torso'],cap:['T자','뻗기'],k:[{t:0,ln:[90,90],lf:[90,90],an:[90,90],af:[90,90]},{t:50,h:30,ln:[90,90],lf:[90,90],an:[75,75],af:[-120,-110]}]},
+pl_teaser:{name:'티저 (입문)',en:'Teaser prep',target:'복부·고관절 굴곡근',why:'몸을 V자로 들어 균형을 잡는 필라테스의 대표 고난도 동작. 입문 버전은 무릎을 굽힌 채 시작합니다.',steps:['누워서 팔을 머리 위로, 다리는 테이블탑','숨을 내쉬며 상체를 말아 올리고 팔을 다리와 평행하게','꼬리뼈 위에서 V자로 균형','한 마디씩 내려온다'],sets:1,reps:5,rest:0,rs:7,tip:'처음엔 발을 바닥에 둔 채 상체만',hl:['torso','legs'],cap:['누움','V자'],k:[w(SUP,{ln:[180,90],lf:[180,90],an:[250,255],af:[250,255]}),{t:-35,h:15,ln:[130,130],lf:[130,130],an:[122,124],af:[122,124]}]},
+pl_sk:{name:'사이드 킥',en:'Side kick',target:'중둔근·고관절 안정',why:'옆으로 누워 위쪽 다리를 앞뒤로 차며 골반 옆과 몸통의 안정성을 기릅니다.',steps:['옆으로 누워 아래 팔로 머리를 받친다','위쪽 다리를 골반 높이로 들어 앞으로 두 번 찬다','뒤로 길게 뻗는다','10회 후 반대쪽'],sets:1,reps:10,side:1,rest:0,rs:2.5,tempo:1,tip:'몸통은 움직이지 않고 다리만. 그림은 위에서 내려다본 모습',hl:['legs'],cap:['가운데','앞으로','뒤로'],k:[{t:-90,h:15,ln:[90,90],lf:[90,90],an:[250,320],af:[60,30]},{t:-90,h:15,ln:[140,140],lf:[90,90],an:[250,320],af:[60,30]},{t:-90,h:15,ln:[60,60],lf:[90,90],an:[250,320],af:[60,30]}]},
+pl_swim:{name:'스위밍',en:'Swimming',target:'등·둔근·어깨 안정',why:'엎드려 팔다리를 번갈아 빠르게 차며 등 전체와 엉덩이를 강화합니다.',steps:['엎드려 팔을 앞으로, 다리는 뒤로 뻗는다','팔·가슴·다리를 살짝 띄운다','반대쪽 팔다리를 번갈아 작게 위아래로 찬다'],sets:2,sec:30,rest:15,tempo:.45,tip:'목은 바닥을 보는 중립. 허리 대신 엉덩이로 다리를 든다',hl:['torso','legs'],cap:['오른팔·왼다리','왼팔·오른다리'],k:[{t:86,h:-18,ln:[-96,-96],lf:[-108,-108],an:[108,108],af:[98,98]},{t:86,h:-18,ln:[-108,-108],lf:[-96,-96],an:[98,98],af:[108,108]}]},
+pl_twist:{name:'스파인 트위스트',en:'Spine twist',target:'흉추 회전',why:'허리를 세우고 앉아 몸통을 좌우로 비틀며 회전 가동성을 높입니다.',steps:['다리를 모아 앞으로 뻗고 허리를 세워 앉는다','팔을 옆으로 T자로 뻗는다','숨을 내쉬며 상체를 한쪽으로 두 번 비튼다','가운데로 돌아와 반대쪽'],sets:1,reps:5,side:1,rest:0,rs:4,tip:'골반은 정면 고정, 키를 위로 늘이며',hl:['torso'],cap:['왼쪽','오른쪽'],...FO([{t:-3,lL:[5,0],lR:[5,0],sL:[.25,.25],sR:[.25,.25],aL:[90,90],aR:[90,90],uL:[.55,.55],uR:[1,1]},{t:3,lL:[5,0],lR:[5,0],sL:[.25,.25],sR:[.25,.25],aL:[90,90],aR:[90,90],uL:[1,1],uR:[.55,.55]}])},
+pl_mer:{name:'머메이드',en:'Mermaid',target:'옆구리·광배근',why:'앉아서 팔을 머리 위로 넘기며 옆구리를 길게 늘이는 마무리 스트레칭입니다.',steps:['다리를 한쪽으로 접어 앉는다(Z 자세)','한 팔을 머리 위로 올려 반대쪽으로 넘긴다','반대 손은 바닥을 짚고 옆구리를 늘이며 호흡'],sets:1,sec:20,side:1,rest:0,tip:'앞으로 숙이지 말고 옆으로만',hl:['torso'],cap:['세우기','기울이기'],...FO([{lL:[100,-58],lR:[100,-58],aR:[175,178],aL:[20,20]},{t:-22,h:-8,lL:[100,-58],lR:[100,-58],aR:[155,215],aL:[35,25]}])}
+});
+
 /* 폼롤러 웜업 = 같은 동작, 짧고 빠르게 */
 const WU=(id,sec,why)=>({...X[id],sets:1,sec,rest:0,tempo:1.1,why,steps:[...X[id].steps.slice(0,-1),'웜업은 1초에 한 번 정도 왕복하는 리듬으로, 부위당 30초']});
 Object.assign(X,{
@@ -506,6 +525,11 @@ const SP=[
  {id:'bbasic',name:'기본 펀치',sub:'잽·크로스·훅·어퍼·슬립',ex:['b_jab','b_cross','b_hook','b_upp','b_slip']},
  {id:'bround',name:'섀도 라운드',sub:'라운드제 유산소',ex:['b_r1','b_r2','b_r3']},
  {id:'bcond',name:'컨디셔닝',sub:'마무리',ex:['g_mc','b_pu','g_bp','u_rt','c_pl']}]},
+{id:'pilates',name:'필라테스',cats:[
+ {id:'plbase',name:'기초 · 코어 깨우기',sub:'호흡과 코어 연결',ex:['pl_pc','pl_hund','c_db','pl_sls','o_cat']},
+ {id:'plclass',name:'매트 클래식',sub:'기구 없이 매트만',ex:['pl_ru','pl_circ','pl_ball','pl_dls','pl_ss','pl_saw','pl_teaser']},
+ {id:'plside',name:'옆·뒤 라인',sub:'골반·등 안정',ex:['pl_sk','r_side','pl_swim','o_cobra']},
+ {id:'plend',name:'마무리 스트레칭',sub:'회전·옆구리',ex:['pl_twist','pl_mer','s_tsp','k_bfly']}]},
 {id:'kids',name:'아이와 함께',cats:[
  {id:'kanimal',name:'동물 흉내 놀이',sub:'곰·게·자벌레·개구리',ex:['k_bear','k_crab','k_inch','k_frog','k_flam']},
  {id:'kbosu',name:'보수볼 놀이',sub:'균형·계단',ex:['u_su','u_lso','u_slb']},
@@ -797,7 +821,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)c
  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end)}
 /* 홈 화면: 종목 타일 → 분류 카드(운동 썸네일) */
 let view='home',hsel=st.s,resumed=false,hedit=false,hdrag=null,hlp=null;const TH={};
-const REP={baseball:'h_sw',body:'h_sq',diet:'g_mc',park:'m_lat',posture:'o_open',run:'r_ls',tennis:'t_sv',soccer:'s_nord',boxing:'b_cross',kids:'k_bear'};
+const REP={baseball:'h_sw',body:'h_sq',diet:'g_mc',park:'m_lat',posture:'o_open',run:'r_ls',tennis:'t_sv',soccer:'s_nord',boxing:'b_cross',kids:'k_bear',pilates:'pl_teaser'};
 function thumb(id){if(TH[id])return TH[id];const keep=ex;ex=exOf(id);const d=document.createElement('div');d.innerHTML=figHTML('');
  const f=mkFig(d.firstElementChild,!!ex.fo),K=ex.fo?ex.fk:ex.k,ki=K.length>1?1:0;const B=ex.fo?DFF:DEF;f.draw(mix({...B,...K[ki]},{...B,...K[ki]},0));
  const s=d.querySelector('svg');s.removeAttribute('role');s.setAttribute('aria-hidden','true');ex=keep;return TH[id]=s.outerHTML}

@@ -177,6 +177,15 @@ body:not(.v-home) .home{display:none}
 .hres b{display:block;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hres span{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hres .go{flex:none;font-size:15px;font-weight:800;color:#fff;background:var(--clay);border-radius:999px;padding:8px 14px;opacity:1}
+.hresw{position:relative}
+.hx{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);background:#5a6a61;color:#fff;font-size:13px;line-height:1;padding:0}
+.hbtns{display:flex;gap:6px}
+.hhead .on{background:var(--clay);border-color:var(--clay);color:#fff}
+.hhint{margin:-4px 0 10px;font-size:13px;color:var(--clayt);font-weight:700}
+.htile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.htiles.editing .htile{touch-action:none;animation:wig .3s ease-in-out infinite;cursor:grab}
+.htiles .hdrag{animation:none!important;transform:scale(1.06);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:2}
+@media(prefers-reduced-motion:reduce){.htiles.editing .htile{animation:none}}
 .hsoon{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .hsec{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px}
 .hsec h3{margin:0;font-size:20px;font-weight:900}
@@ -645,7 +654,7 @@ function adjDose(f,d){if(T&&T.i>=0&&!T.done)return;const[st_,mn,mx]=DSTEP[f],id=
  const o={...(DOSE[id]||{}),[f]:v};if(v===X[id][f])delete o[f];if(Object.keys(o).length)DOSE[id]=o;else delete DOSE[id];store.set('hc-dose',DOSE);
  ex=exOf(id);resetT();renderTop()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function startSeg(i){if(i===0)setTimeout(doseUI);T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?(repDone?cnt(ex.reps)+'. 완료. ':'완료. '):'';
+function startSeg(i){if(i===0){setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?(repDone?cnt(ex.reps)+'. 완료. ':'완료. '):'';
  if(!s)say(`${repDone?cnt(ex.reps)+'. ':''}${ex.name} 완료`);
  else if(s.k==='prep')say(s.sw?`${pre}${s.sw} 준비`:`${ex.name}. ${(ex.prep||5)>5?'기구 세팅':'준비'}`);
  else if(s.k==='work')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
@@ -687,7 +696,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(b.id==='setbtn'||b.id==='setbtnH')openSet();
  else if(b.id==='gohome'){hsel=sp.id;resumed=true;setView('home')}
  else if(b.id==='resume'){choose(st.s,st.c);setView('work')}
- else if(b.dataset.hs){hsel=b.dataset.hs;renderHome()}
+ else if(b.id==='resx'){store.set('hc-resume',null);renderHome()}
+ else if(b.id==='hord'){hedit=!hedit;renderHome()}
+ else if(b.dataset.hs){if(hedit)return;hsel=b.dataset.hs;renderHome()}
  else if(b.dataset.hc){const[s_,c_]=b.dataset.hc.split('|');st.i=0;choose(s_,c_);setView('work')}
  else if(b.id==='setclose')closeSet();
  else if(b.id==='ordgo'){closeSet();editing=true;renderTop()}
@@ -754,7 +765,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)c
   const ids=[...sb.querySelectorAll('[data-s]')].map(x=>x.dataset.s);store.set('hc-order',ids);SP.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))};
  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end)}
 /* 홈 화면: 종목 타일 → 분류 카드(운동 썸네일) */
-let view='home',hsel=st.s,resumed=false;const TH={};
+let view='home',hsel=st.s,resumed=false,hedit=false,hdrag=null,hlp=null;const TH={};
 const REP={baseball:'h_sw',body:'h_sq',diet:'g_mc',park:'m_lat',posture:'o_open',run:'r_ls',tennis:'t_sv',soccer:'s_nord',boxing:'b_cross',kids:'k_bear'};
 function thumb(id){if(TH[id])return TH[id];const keep=ex;ex=exOf(id);const d=document.createElement('div');d.innerHTML=figHTML('');
  const f=mkFig(d.firstElementChild,!!ex.fo),K=ex.fo?ex.fk:ex.k,ki=K.length>1?1:0;const B=ex.fo?DFF:DEF;f.draw(mix({...B,...K[ki]},{...B,...K[ki]},0));
@@ -762,17 +773,32 @@ function thumb(id){if(TH[id])return TH[id];const keep=ex;ex=exOf(id);const d=doc
 function renderHome(){const act=SP.filter(s=>s.cats),soon=SP.filter(s=>!s.cats),S=SP.find(s=>s.id===hsel&&s.cats)||act[0];hsel=S.id;
  const nEx=s=>new Set(s.cats.flatMap(c=>c.ex)).size;
  let res='';{const RS=SP.find(s=>s.id===st.s&&s.cats),RC=RS&&RS.cats.find(c=>c.id===st.c);
-  if(RC&&(HASLAST||view!=='home'||resumed)){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
-   res=`<button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button>`}}
- $('home').innerHTML=`<div class="hhead"><h2>어떤 운동을 할까요?</h2><button id="setbtnH">⚙ 설정</button></div>${res}
- <div class="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}">${thumb(REP[s.id]||s.cats[0].ex[0])}<b>${s.name}</b><small>${s.cats.length}분류 · 운동 ${nEx(s)}개</small></button>`).join('')}</div>
+  const RZ=store.get('hc-resume',null),fresh=RZ&&RZ.s===st.s&&RZ.c===st.c&&Date.now()-RZ.ts<12*3600e3,allDone=RC&&RC.ex.every(x=>done.includes(x));
+  if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
+   res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
+ $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?'<p class="hhint">종목 타일을 끌어서 원하는 위치에 놓으세요</p>':''}${res}
+ <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}">${thumb(REP[s.id]||s.cats[0].ex[0])}<b>${s.name}</b><small>${s.cats.length}분류 · 운동 ${nEx(s)}개</small></button>`).join('')}</div>
  ${soon.length?`<p class="hsoon">준비 중: ${soon.map(s=>s.name).join(' · ')}</p>`:''}
  <div class="hsec"><h3>${S.name}</h3><span>${S.cats.length}개 분류 · 운동 순서대로 · 누르면 바로 시작</span></div>
  <div class="hgrid">${S.cats.map((c,ci)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
   return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${S.cats.length}</small></span><div><b>${c.name}</b><small>${c.com?'<i class="cm">공통</i> ':''}${c.ex.length}개 · 약 ${catMin([c])}분 · ${c.sub}</small></div></div>
   <div class="hth">${c.ex.slice(0,4).map(id=>`<figure><div class="tb">${thumb(id)}</div><figcaption>${X[id].name}</figcaption></figure>`).join('')}</div>
   <div class="hcf"><span>오늘 ${d}/${c.ex.length}</span><span class="bar"><i style="width:${d/c.ex.length*100}%"></i></span><span class="go">시작 ›</span></div></button>`}).join('')}</div>`}
-function setView(v){view=v;document.body.classList.toggle('v-home',v==='home');if(v==='home'){renderHome();$('home').scrollTop=0}}
+/* 홈 종목 타일 드래그: 길게 누르거나 '⇄ 순서' */
+{const H=$('home');
+ H.addEventListener('contextmenu',e=>{if(e.target.closest('.htile'))e.preventDefault()});
+ H.addEventListener('pointerdown',e=>{const t=e.target.closest('.htile');if(!t)return;
+  if(hedit){hdrag=t;try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add('hdrag');e.preventDefault();return}
+  H._p=[e.clientX,e.clientY];clearTimeout(hlp);hlp=setTimeout(()=>{hlp=null;hedit=true;renderHome();try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},550)});
+ H.addEventListener('pointermove',e=>{
+  if(hlp&&H._p&&Math.hypot(e.clientX-H._p[0],e.clientY-H._p[1])>8){clearTimeout(hlp);hlp=null}
+  if(!hdrag)return;const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#htiles .htile');
+  if(t&&t!==hdrag){const r=t.getBoundingClientRect(),G=$('htiles');G.insertBefore(hdrag,e.clientX<r.left+r.width/2?t:t.nextSibling)}});
+ const end=()=>{clearTimeout(hlp);hlp=null;if(!hdrag)return;hdrag.classList.remove('hdrag');hdrag=null;
+  const ids=[...document.querySelectorAll('#htiles .htile')].map(x=>x.dataset.hs),rest=SP.map(s=>s.id).filter(x=>!ids.includes(x)),all=[...ids,...rest];
+  store.set('hc-order',all);SP.sort((a,b)=>all.indexOf(a.id)-all.indexOf(b.id))};
+ H.addEventListener('pointerup',end);H.addEventListener('pointercancel',end)}
+function setView(v){if(v!=='home')hedit=false;view=v;document.body.classList.toggle('v-home',v==='home');if(v==='home'){renderHome();$('home').scrollTop=0}}
 choose(st.s,st.c);
 setView('home');
 wakeReq();

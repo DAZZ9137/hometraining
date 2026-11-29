@@ -131,6 +131,15 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .tgl .wake{flex:1}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .modal[hidden]{display:none}
+#syncrow[hidden]{display:none}
+.syst{font-size:13px;color:var(--mute);line-height:1.4}.syst b{color:var(--ink)}
+.syst.on{color:var(--grass2)}.syst.err,.syst.deny{color:var(--clayt)}
+.sybtn{display:flex;gap:6px;margin-top:6px}.sybtn .pri{background:var(--grass2);color:#fff;border-color:var(--grass2)}
+.syal{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.syal small{flex:1 1 100%;color:var(--mute);font-weight:700}
+.syal .chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:4px 4px 4px 10px;font-size:12.5px}
+.syal .chip button{border:0;background:none;color:var(--mute);min-width:26px;min-height:26px;border-radius:999px;font-size:12px}
+.syal form{display:flex;gap:6px;flex:1 1 100%}.syal input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font-size:14px}
+
 /* 운동 기록 */
 #logm .sheet{width:min(680px,100%)}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -336,6 +345,7 @@ body:not(.v-home) .home{display:none}
  <div class="srow"><span>화면 테마</span><div class="seg" data-key="theme"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
  <div class="srow"><span>종목 순서<small>드래그로 순서 변경</small></span><button class="sbtn" id="ordgo">순서 편집하기</button></div>
  <div class="srow col"><span>메인에 표시할 종목<small>누르면 표시 ↔ 숨김 전환</small></span><div class="vchips" id="vchips"></div></div>
+ <div class="srow col" id="syncrow" hidden><span>Google 동기화<small>허용된 계정만 · 기록·설정을 내 모든 기기에서 이어서</small></span><div id="syncbox"></div></div>
  <div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
  <button class="sclose" id="setclose">닫기</button>
 </div></div>
@@ -589,7 +599,7 @@ SP.forEach(s=>{if(['baseball','body','diet'].includes(s.id))s.cats=[COM_PRE,...s
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 const today='hc-done-'+new Date().toLocaleDateString('sv');
 let done=store.get(today,[]);
 /* 화면 테마: 자동(기기 설정) → 라이트 → 다크 */
@@ -857,7 +867,7 @@ let LOG=store.get('hc-log',null);
 if(!LOG){LOG=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^hc-done-\d{4}-\d\d-\d\d$/.test(k)){const d=k.slice(8);(store.get(k,[])||[]).forEach((id,j)=>{if(X[id]){const s=SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(id))),c=s&&s.cats.find(y=>!y.com&&y.ex.includes(id));LOG.push({d,t:new Date(d+'T12:00').getTime()+j,id,s:s&&s.id,c:c&&c.id,old:1})}})}}}catch(e){}LOG.sort((a,b)=>a.t-b.t);store.set('hc-log',LOG)}
 let lper='week';
 function logAdd(){const sec=T.st0?Math.round((Date.now()-T.st0)/1000):0,est=estimate(ex);
- LOG.push({d:DAY(Date.now()),t:Date.now(),id:ex._id||cat.ex[st.i],s:st.s,c:st.c,sets:ex.sets,n:ex.sec||ex.reps,u:ex.sec?'s':'r',side:ex.side?1:0,m:Math.min(sec||est,est*3)});store.set('hc-log',LOG)}
+ LOG.push({d:DAY(Date.now()),t:Date.now(),id:ex._id||cat.ex[st.i],s:st.s,c:st.c,sets:ex.sets,n:ex.sec||ex.reps,u:ex.sec?'s':'r',side:ex.side?1:0,m:Math.min(sec||est,est*3)});store.set('hc-log',LOG);syncAdd(LOG[LOG.length-1])}
 function logName(e){let s=SP.find(x=>x.id===e.s),c=s&&s.cats&&s.cats.find(x=>x.id===e.c);if(!s){s=SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(e.id)));c=s&&s.cats.find(y=>!y.com&&y.ex.includes(e.id))}return[s&&s.name,c&&c.name].filter(Boolean).join(' · ')}
 function logMin(es){return Math.round(es.reduce((a,e)=>a+(e.m||estimate(exOf(e.id))),0)/60)}
 function renderLog(){const now=new Date(),td=DAY(now);
@@ -881,12 +891,12 @@ function renderLog(){const now=new Date(),td=DAY(now);
 function openLog(){renderLog();$('logm').hidden=false;$('logm').querySelector('.sheet').scrollTop=0;$('logclose').focus({preventScroll:true})}
 $('logm').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='logm'||(b&&b.id==='logclose')){$('logm').hidden=true;return}if(!b)return;
  if(b.dataset.lper){lper=b.dataset.lper;renderLog()}
- else if(b.dataset.ldel){if(b.classList.contains('arm')){LOG=LOG.filter(x=>String(x.t)!==b.dataset.ldel);store.set('hc-log',LOG);renderLog()}else{document.querySelectorAll('#logm .del.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});b.classList.add('arm');b.textContent='삭제'}}
+ else if(b.dataset.ldel){if(b.classList.contains('arm')){LOG=LOG.filter(x=>String(x.t)!==b.dataset.ldel);store.set('hc-log',LOG);syncDel(b.dataset.ldel);renderLog()}else{document.querySelectorAll('#logm .del.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});b.classList.add('arm');b.textContent='삭제'}}
  else if(b.dataset.lgo){const[s_,c_,id]=b.dataset.lgo.split('|');let S=SP.find(x=>x.id===s_&&x.cats),C=S&&S.cats.find(x=>x.id===c_&&x.ex.includes(id));if(!C){for(const x of SP){if(!x.cats)continue;const y=x.cats.find(z=>z.ex.includes(id));if(y){S=x;C=y;break}}}if(!C)return;$('logm').hidden=true;st.i=C.ex.indexOf(id);choose(S.id,C.id);setView('work')}
  else if(b.id==='logexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'}));a.download=`홈트기록_${DAY(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('logm').hidden)$('logm').hidden=true});
 
-function openSet(){segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setclose').focus()}
+function openSet(){syncUI();segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setclose').focus()}
 function closeSet(){$('setm').hidden=true}
 $('setm').addEventListener('click',e=>{if(e.target.id==='setm')closeSet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)closeSet()});
@@ -945,6 +955,65 @@ choose(st.s,st.c);
 setView('home');
 wakeReq();
 requestAnimationFrame(frame);
+/* ===== Google 동기화 (허용 계정 전용, Firebase) ===== */
+const FB_CFG={apiKey:"AIzaSyDUmME1UcrCuDNFyt9UFErm97iqXhm1U5M",authDomain:"hometraining-751db.firebaseapp.com",projectId:"hometraining-751db",storageBucket:"hometraining-751db.firebasestorage.app",messagingSenderId:"757586421768",appId:"1:757586421768:web:ba4f21bfdbc75cf7f489bd"};
+const FB_V='10.12.2',ADMIN='lonelyms9137@gmail.com',FIRST_ALLOW=['lovingj2@gmail.com'],PREF_KEYS=['hc-cfg','hc-dose','hc-order','hc-hidden'];
+const SY={fb:null,user:null,st:'off',msg:'',last:store.get('hc-sync-last',0),allow:null,busy:false,pt:null};
+if(location.hash==='#sync'){store.set('hc-sync-on',1);history.replaceState(null,'',location.pathname+location.search)}
+const syncVisible=()=>!!store.get('hc-sync-on',0)||!!SY.user;
+async function fbLoad(){if(SY.fb)return SY.fb;const b=`https://www.gstatic.com/firebasejs/${FB_V}/`;
+ const [A,U,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+ const app=A.initializeApp(FB_CFG),auth=U.getAuth(app),db=F.getFirestore(app);SY.fb={U,F,auth,db};
+ U.onAuthStateChanged(auth,u=>{SY.user=u;if(u)syncNow();else{if(SY.st!=='deny')SY.st='off';SY.allow=null;syncUI()}});return SY.fb}
+function syncSet(st,msg){SY.st=st;SY.msg=msg||'';syncUI()}
+async function syncLogin(){try{syncSet('busy','로그인 중…');const{U,auth}=await fbLoad();const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await U.signInWithPopup(auth,p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await U.signInWithRedirect(auth,p);else throw e}}
+ catch(e){syncSet('err',/popup-closed|cancelled/.test(e.code||'')?'로그인을 취소했어요':'로그인 실패: '+(e.code||e.message))}}
+async function syncLogout(){try{const{U,auth}=await fbLoad();await U.signOut(auth)}catch(e){}SY.user=null;syncSet('off')}
+const sref=(...p)=>{const{F,db}=SY.fb;return F.doc(db,'users',SY.user.uid,...p)};
+async function syncNow(){if(!SY.user||SY.busy)return;SY.busy=true;syncSet('busy','동기화 중…');const{F,db}=SY.fb,uid=SY.user.uid;
+ try{
+  // 1) 관리자: 허용 목록 준비
+  if(SY.user.email===ADMIN){const ar=F.doc(db,'config','allow'),as=await F.getDoc(ar);if(!as.exists())await F.setDoc(ar,{emails:FIRST_ALLOW});SY.allow=(as.exists()?as.data().emails:FIRST_ALLOW)||[]}
+  // 2) 운동 기록 합치기 (t 기준, 삭제는 del 표시)
+  const qs=await F.getDocs(F.collection(db,'users',uid,'log')),rem={},dead=new Set(store.get('hc-log-del',[]));
+  qs.forEach(d=>{const v=d.data();if(v.del)dead.add(String(v.t));else rem[String(v.t)]=v});
+  const loc={};LOG.forEach(e=>loc[String(e.t)]=e);
+  const up=Object.values(loc).filter(e=>!rem[String(e.t)]&&!dead.has(String(e.t))),tomb=[...dead].filter(t=>rem[t]);
+  const merged={...rem,...loc};dead.forEach(t=>delete merged[t]);
+  LOG=Object.values(merged).sort((a,b)=>a.t-b.t);store.set('hc-log',LOG);
+  for(let i=0;i<up.length+tomb.length;i+=400){const wb=F.writeBatch(db);
+   up.slice(i,i+400).forEach(e=>wb.set(sref('log',String(e.t)),clean(e)));
+   tomb.slice(Math.max(0,i-up.length),Math.max(0,i+400-up.length)).forEach(t=>wb.set(sref('log',t),{t:+t,del:true}));await wb.commit()}
+  store.set('hc-log-del',[]);
+  const td=DAY(Date.now()),tdIds=LOG.filter(e=>e.d===td).map(e=>e.id);let ch=false;tdIds.forEach(id=>{if(!done.includes(id)){done.push(id);ch=true}});if(ch){store.set(today,done);renderStrip()}
+  // 3) 설정·조절값·종목 순서 (최근 변경 우선)
+  const pr=await F.getDoc(sref('data','prefs')),lts=store.get('hc-prefs-ts',0);let reload=false;
+  if(pr.exists()&&(pr.data().ts||0)>lts){const r=pr.data();PREF_KEYS.forEach(k=>{if(r[k]!==undefined&&JSON.stringify(r[k])!==localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify(r[k]));reload=true}});localStorage.setItem('hc-prefs-ts',JSON.stringify(r.ts))}
+  else if(!pr.exists()||lts>(pr.data().ts||0))await pushPrefs();
+  SY.last=Date.now();store.set('hc-sync-last',SY.last);syncSet('on');if(!$('logm').hidden)renderLog();
+  if(reload&&!(T&&T.i>=0&&!T.done)){sessionStorage.setItem('hc-synced',1);location.reload()}
+ }catch(e){if((e.code||'').includes('permission-denied')){syncSet('deny','이 계정은 동기화 권한이 없어요. 기록은 이 기기에만 저장됩니다.');try{await SY.fb.U.signOut(SY.fb.auth)}catch(_){}}else syncSet('err','동기화 실패: '+(e.code||e.message))}
+ finally{SY.busy=false}}
+const clean=o=>JSON.parse(JSON.stringify(o));
+async function pushPrefs(){if(!SY.user)return;const o={ts:store.get('hc-prefs-ts',Date.now())};PREF_KEYS.forEach(k=>{const v=store.get(k,null);if(v!==null)o[k]=v});await SY.fb.F.setDoc(sref('data','prefs'),clean(o))}
+window.__hcStore=k=>{if(PREF_KEYS.includes(k)){localStorage.setItem('hc-prefs-ts',JSON.stringify(Date.now()));if(SY.user){clearTimeout(SY.pt);SY.pt=setTimeout(()=>pushPrefs().catch(()=>{}),1500)}}};
+function syncAdd(e){if(SY.user&&SY.st==='on')SY.fb.F.setDoc(sref('log',String(e.t)),clean(e)).catch(()=>{})}
+function syncDel(t){if(SY.user&&SY.st==='on')SY.fb.F.setDoc(sref('log',String(t)),{t:+t,del:true}).catch(()=>{});else if(syncVisible()){const d=store.get('hc-log-del',[]);d.push(String(t));store.set('hc-log-del',d)}}
+async function allowSave(list){const{F,db}=SY.fb;await F.setDoc(F.doc(db,'config','allow'),{emails:list});SY.allow=list;syncUI()}
+function syncUI(){const box=$('syncbox');if(!box)return;const row=$('syncrow');row.hidden=!syncVisible();if(row.hidden)return;
+ const u=SY.user,tm=SY.last?new Date(SY.last).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+ const stTxt={off:'로그인하면 기록·설정이 내 모든 기기에서 이어집니다',busy:SY.msg,on:`동기화됨 · ${tm}`,err:SY.msg,deny:SY.msg}[SY.st];
+ box.innerHTML=`<div class="syst ${SY.st}">${u&&SY.st!=='deny'?`<b>${u.email}</b><br>`:''}${stTxt}</div><div class="sybtn">${u?`<button class="sbtn" id="syNow">지금 동기화</button><button class="sbtn" id="syOut">로그아웃</button>`:`<button class="sbtn pri" id="syIn">Google 로그인</button>`}</div>
+ ${u&&u.email===ADMIN&&SY.allow?`<div class="syal"><small>허용 계정 (관리자 전용)</small>${SY.allow.map(m=>`<span class="chip">${m}<button data-unallow="${m}" aria-label="${m} 제외">✕</button></span>`).join('')}<form id="syAdd"><input type="email" id="syMail" placeholder="추가할 Gmail 주소" required><button class="sbtn">추가</button></form></div>`:''}`}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('#syIn,#syOut,#syNow,[data-unallow]');if(!b)return;
+ if(b.id==='syIn')syncLogin();else if(b.id==='syOut')syncLogout();else if(b.id==='syNow')syncNow();
+ else if(b.dataset.unallow){if(b.dataset.arm){try{await allowSave(SY.allow.filter(x=>x!==b.dataset.unallow))}catch(e){syncSet('err','저장 실패')}}else{b.dataset.arm=1;b.textContent='제외?'}}});
+document.addEventListener('submit',async ev=>{if(ev.target.id!=='syAdd')return;ev.preventDefault();const m=$('syMail').value.trim().toLowerCase();if(!m||SY.allow.includes(m))return;try{await allowSave([...SY.allow,m])}catch(e){syncSet('err','저장 실패')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.user&&Date.now()-SY.last>60000)syncNow()});
+if(syncVisible())fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오지 못했어요 (네트워크 확인)'));
+syncUI();
+
 }
 </script>
 </body></html>

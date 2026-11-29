@@ -90,10 +90,22 @@ button:disabled{opacity:.35;cursor:default}
 .tags .g{color:var(--ink);background:var(--soft);border:1px solid var(--line)}
 .tags .bt{color:#fff;background:#c43c78}
 .why{margin:0 0 6px;font-size:15px}
-.dose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.dose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
 .dose div{padding:5px 10px;border-left:1.5px solid var(--line)}.dose div:first-child{border-left:0}
 .dose small{display:block;font-size:12px;color:var(--mute)}
 .dose strong{font:700 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.dose .dv{display:flex;align-items:center;gap:4px}
+.dose .dv button{width:30px;height:30px;flex:none;border-radius:50%;border:0;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font-weight:900;font-size:16px;line-height:1;color:var(--ink)}
+.dose strong.chg{color:var(--clayt)}
+.dose.ed>div{padding:5px 6px}
+.dose.ed em{display:none}
+.dose.ed .dv{justify-content:space-between;gap:2px}
+.dose.ed strong{font-size:22px;min-width:1.4em;text-align:center}
+.dose.ed .dv button{width:28px;height:28px}
+.dose small i{font-style:normal;color:var(--clayt)}
+.dose .dctl,.dose.ed .dctl{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:5px 6px}
+.dose .dctl button{border:0;border-radius:8px;min-height:30px;padding:0 9px;font-size:12px;font-weight:700;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.dose .dctl button[aria-pressed=true]{background:var(--clay);color:#fff;box-shadow:none}
 .dose em{font:500 13px "Noto Sans KR",sans-serif;font-style:normal;margin-left:2px}
 .steps{overflow:auto;overscroll-behavior:contain}
 ol{margin:0;padding:0;list-style:none;counter-reset:s}
@@ -159,6 +171,13 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
  .en{display:none}
  .why{font-size:14px}
  .dose div{display:flex;align-items:baseline;gap:6px;padding:5px 8px}
+ .dose.ed div{display:block;padding:5px 6px}
+ .dose.ed em{display:none}
+ .dose.ed .dv{justify-content:space-between;gap:2px}
+ .dose.ed strong{font-size:21px}
+ .dose .dv button{width:28px;height:28px}
+ .dose .dctl,.dose.ed .dctl{display:flex;flex-direction:column;padding:4px}
+ .dose .dctl button{padding:0 7px}
  .dose small{font-size:11px}
  .dose strong{font-size:22px}
  ol li{font-size:14px}
@@ -405,7 +424,9 @@ function setSpd(v){if(T&&T.s[T.i]&&T.s[T.i].k==='reps'&&T.run){T.rp=repNow();T.r
 function spdUI(){const f=v=>'×'+(Number.isInteger(Math.round(v*100)/10)?v.toFixed(1):v.toFixed(2));if($('spdV'))$('spdV').textContent=f(spd);if($('cfgSpdV'))$('cfgSpdV').textContent=f(cfg.spd)}
 
 const estimate=e=>e.sets*(e.sec?e.sec:e.reps*(e.rs||3))*(e.side?2:1)+(e.sec&&e.side?e.sets*5:0)+e.rest*(e.sets-1)+20;
-const catMin=cs=>Math.max(1,Math.round(cs.reduce((a,c)=>a+c.ex.reduce((b,id)=>b+estimate(X[id]),0),0)/60));
+let DOSE=store.get('hc-dose',{}),dEdit=false;
+const exOf=id=>({...X[id],...(DOSE[id]||{}),_id:id});
+const catMin=cs=>Math.max(1,Math.round(cs.reduce((a,c)=>a+c.ex.reduce((b,id)=>b+estimate(exOf(id)),0),0)/60));
 const eqTxt=e=>(e.eq||[]).map(q=>EQ[q]).join('·');
 function renderTop(){
  $('sports').innerHTML=SP.map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+(editing?'<button class="ord" id="ordbtn">완료</button>':'<button class="ord" id="setbtn" aria-label="설정">⚙ 설정</button>');
@@ -424,7 +445,7 @@ function renderStrip(){
  const c=$('strip').querySelector('[aria-current=true]');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'})}
 function setEx(i){
  st.i=Math.max(0,Math.min(i,cat.ex.length-1));store.set('hc-last2',st);
- ex=X[cat.ex[st.i]];
+ ex=exOf(cat.ex[st.i]);dEdit=false;
  buildFigs();t0=performance.now();paused=RM;
  $('tag').textContent=`${st.i+1} / ${cat.ex.length} · ${ex.name}`;
  $('prev').disabled=!st.i;$('next').disabled=st.i>=cat.ex.length-1;
@@ -432,7 +453,7 @@ function setEx(i){
  if(paused)pose(0,0);
  $('info').innerHTML=`<div><div class="en">${ex.en}</div><h2>${ex.name}</h2>
  <div class="tags"><span>${ex.target}</span>${ex.eq?`<span class="g">준비물 · ${eqTxt(ex)}</span>`:''}${ex.bt?`<span class="bt">밴드 강도 · ${ex.bt}</span>`:''}</div></div>
- <div class="dose"><div><small>세트</small><strong>${ex.sets}<em>세트</em></strong></div><div><small>${ex.sec?'시간':'반복'}</small><strong>${ex.sec||ex.reps}<em>${ex.sec?'초':'회'}${ex.side?' · 좌우 각':''}</em></strong></div><div><small>휴식</small><strong>${ex.rest}<em>초</em></strong></div></div>
+ <div class="dose" id="dose"></div>
  <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
  <div class="meta" id="meta"></div>
@@ -452,15 +473,25 @@ function segs(e){const a=[{k:'prep',set:1,dur:5}];for(let s=1;s<=e.sets;s++){
  if(e.sec){if(e.side)a.push({k:'work',set:s,side:'왼쪽',dur:e.sec},{k:'prep',set:s,dur:5,sw:'오른쪽'},{k:'work',set:s,side:'오른쪽',dur:e.sec});else a.push({k:'work',set:s,side:'',dur:e.sec})}
  else{const RP=sd=>({k:'reps',set:s,side:sd});if(e.side)a.push(RP('왼쪽'),{k:'prep',set:s,dur:5,sw:'오른쪽'},RP('오른쪽'));else a.push(RP(''))}
  if(s<e.sets&&e.rest)a.push({k:'rest',set:s,dur:e.rest})}return a}
-function resetT(){T={s:segs(ex),i:-1,run:false,left:0,end:0,done:false,last:0};drawT()}
+function resetT(){T={s:segs(ex),i:-1,run:false,left:0,end:0,done:false,last:0};drawT();doseUI()}
+/* 세트·횟수(시간)·휴식 조절: 운동별로 기기에 저장, '기본값'으로 복원 */
+const DSTEP={sets:[1,1,10],reps:[1,1,60],sec:[5,5,600],rest:[5,0,300]};
+function doseUI(){const d=$('dose');if(!d)return;const b=X[ex._id],lock=T&&T.i>=0&&!T.done,dis=lock?' disabled title="운동 중에는 조절할 수 없습니다. 처음을 누르면 조절 가능"':'';
+ const amt=ex.sec?'sec':'reps';
+ const cell=(lab,f,unit)=>{const v=ex[f],bv=b[f],ch=v!==bv;return`<div><small>${lab}${dEdit&&ch?` <i>기본 ${bv}</i>`:''}</small><span class="dv">${dEdit?`<button data-adj="${f}" data-d="-1" aria-label="${lab} 줄이기"${dis}>−</button>`:''}<strong class="${ch?'chg':''}">${v}<em>${unit}</em></strong>${dEdit?`<button data-adj="${f}" data-d="1" aria-label="${lab} 늘리기"${dis}>+</button>`:''}</span></div>`};
+ d.className='dose'+(dEdit?' ed':'');
+ d.innerHTML=cell('세트','sets','세트')+cell(ex.sec?'시간':'반복',amt,(ex.sec?'초':'회')+(ex.side?' · 좌우 각':''))+cell('휴식','rest','초')+`<div class="dctl"><button id="doseEdit" aria-pressed="${dEdit}">${dEdit?'완료':'조절'}</button>${dEdit&&DOSE[ex._id]?'<button id="doseReset">기본값</button>':''}</div>`}
+function adjDose(f,d){if(T&&T.i>=0&&!T.done)return;const[st_,mn,mx]=DSTEP[f],id=ex._id;const v=Math.max(mn,Math.min(mx,ex[f]+d*st_));
+ const o={...(DOSE[id]||{}),[f]:v};if(v===X[id][f])delete o[f];if(Object.keys(o).length)DOSE[id]=o;else delete DOSE[id];store.set('hc-dose',DOSE);
+ ex=exOf(id);resetT();renderTop()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function startSeg(i){T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?(repDone?cnt(ex.reps)+'. 완료. ':'완료. '):'';
+function startSeg(i){if(i===0)setTimeout(doseUI);T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?(repDone?cnt(ex.reps)+'. 완료. ':'완료. '):'';
  if(!s)say(`${repDone?cnt(ex.reps)+'. ':''}${ex.name} 완료`);
  else if(s.k==='prep')say(s.sw?`${pre}${s.sw} 준비`:`${ex.name}. 준비`);
  else if(s.k==='work')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else if(s.k==='reps')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else say(`${pre}휴식 ${s.dur}초`);
- if(!s){T.done=true;T.run=false;if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);drawT();return}
+ if(!s){T.done=true;setTimeout(doseUI);T.run=false;if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);drawT();return}
  if(s.dur){T.left=s.dur*1000;T.end=Date.now()+T.left;T.run=true}else T.run=false;
  if(s.k==='reps'&&cfg.rmode==='auto'){T.rp=0;T.rpAt=Date.now();T.run=true;T.lc=0}
  if(s.k!=='prep')beep(s.k==='rest'?520:880,.18);drawT()}
@@ -488,6 +519,9 @@ setInterval(()=>{if(!T||!T.run)return;
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s){if(editing)return;st.i=0;choose(b.dataset.s,null)}
  else if(b.id==='wake'){wakeOn=!wakeOn;if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}
+ else if(b.dataset.adj)adjDose(b.dataset.adj,+b.dataset.d);
+ else if(b.id==='doseEdit'){dEdit=!dEdit;doseUI()}
+ else if(b.id==='doseReset'){delete DOSE[ex._id];store.set('hc-dose',DOSE);ex=exOf(ex._id);resetT();renderTop()}
  else if(b.id==='spdDn'||b.id==='spdUp')setSpd(stepSpd(spd,b.id==='spdUp'?1:-1));
  else if(b.id==='cfgDn'||b.id==='cfgUp'){cfg.spd=stepSpd(cfg.spd,b.id==='cfgUp'?1:-1);store.set('hc-cfg',cfg);setSpd(cfg.spd)}
  else if(b.id==='setbtn')openSet();

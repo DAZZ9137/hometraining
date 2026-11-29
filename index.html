@@ -38,6 +38,8 @@ button:disabled{opacity:.35;cursor:default}
 .sports.editing button[data-s]{touch-action:none;animation:wig .3s ease-in-out infinite;border-style:solid;cursor:grab;opacity:1}
 .sports .dragging{animation:none!important;transform:scale(1.08);box-shadow:0 4px 14px rgba(0,0,0,.35);background:var(--chalk);color:var(--grass2)}
 .sports .ord{position:sticky;right:0;z-index:1;background:var(--grass2);border-style:dotted!important;font-size:13px!important;box-shadow:-10px 0 10px var(--grass)}
+.sports .ordw{position:sticky;right:0;z-index:1;display:flex;gap:6px;flex:none;background:var(--grass2);box-shadow:-10px 0 10px var(--grass)}
+.sports .ordw .ord{position:static;box-shadow:none}
 .sports.editing .ord{background:var(--clay);border:1.5px solid var(--clay)!important;color:#fff;opacity:1}
 @media(prefers-reduced-motion:reduce){.sports.editing button[data-s]{animation:none}}
 .sports small{font-weight:500;font-size:11px;margin-left:5px;opacity:.85}
@@ -129,6 +131,44 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .tgl .wake{flex:1}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .modal[hidden]{display:none}
+/* 운동 기록 */
+#logm .sheet{width:min(680px,100%)}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lper{display:flex;gap:4px;margin:10px 0}
+.lper button{flex:1;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:36px;font-weight:700;font-size:13.5px}
+.lper button[aria-pressed=true]{background:var(--grass2);border-color:var(--grass2);color:#fff}
+.lstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lstat div{background:var(--soft);border-radius:12px;padding:8px 6px;text-align:center}
+.lstat b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.lstat small{font-size:11.5px;color:var(--mute);font-weight:700}
+.lsec{margin:14px 0 6px;font-size:14px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+.lsec small{font-weight:600;color:var(--mute);font-size:11.5px}
+.lheat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.lheat i{aspect-ratio:1.5;border-radius:3px;background:var(--soft)}
+.lheat i.l1{background:color-mix(in srgb,var(--grass) 35%,var(--soft))}
+.lheat i.l2{background:color-mix(in srgb,var(--grass) 65%,var(--soft))}
+.lheat i.l3{background:var(--grass2)}
+.lheat i.td{outline:2px solid var(--clay);outline-offset:-1px}
+.lheat i.fu{visibility:hidden}
+.lbar{display:grid;grid-template-columns:5.5em 1fr 3.2em;align-items:center;gap:6px;font-size:13px;margin:3px 0}
+.lbar span{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.lbar span i{display:block;height:100%;background:var(--grass)}
+.lbar em{font-style:normal;color:var(--mute);text-align:right;font-size:12px}
+.ltop{display:flex;flex-direction:column;gap:4px}
+.ltop button,.lrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:13.5px}
+.ltop b,.lrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltop small,.lrow small{color:var(--mute);font-size:11.5px;white-space:nowrap}
+.ltop .go{color:var(--clayt);font-weight:800;font-size:12px;white-space:nowrap}
+.lday{margin:10px 0 4px;font-size:13px;font-weight:800;color:var(--grass2);display:flex;justify-content:space-between}
+.lday small{color:var(--mute);font-weight:600}
+.lrow{flex-wrap:wrap;row-gap:0}.lrow b{flex:1 1 60%}.lrow small{order:3;flex:1 1 100%;white-space:normal}
+.lrow{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 2px}
+.lrow .del{border:0;background:none;color:var(--mute);font-size:14px;min-width:30px;min-height:30px;border-radius:8px}
+.lrow .del.arm{background:var(--clay);color:#fff;font-size:11px;min-width:44px}
+.lempty{color:var(--mute);font-size:13.5px;text-align:center;padding:24px 0}
+.lfoot{display:flex;gap:6px;margin-top:14px}
+.lfoot button{flex:1}
+
 .sheet{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px;padding:16px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 10px 40px rgba(0,0,0,.3)}
 @media(min-width:700px){.modal{align-items:center}}
 .sheet h3{margin:0;font-size:20px}
@@ -279,6 +319,11 @@ body:not(.v-home) .home{display:none}
 </div>
 <div id="empty"></div>
 </div>
+<div class="modal" id="logm" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logT">
+ <div class="lhead"><h3 id="logT">운동 기록</h3></div><p class="sub">운동을 끝까지 마치면 자동 기록 · 이 기기 브라우저에 저장</p>
+ <div id="logbody"></div>
+ <div class="lfoot"><button class="sbtn" id="logexp">기록 내보내기</button><button class="sclose" id="logclose">닫기</button></div>
+</div></div>
 <div class="modal" id="setm" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
  <h3 id="setT">설정</h3><p class="sub">앱을 열 때 적용되는 기본값입니다. 운동 중 켜고 끄기는 타이머 아래 버튼으로 하세요.</p>
  <div class="srow"><span>음성안내<small>앱 시작 시 기본 상태</small></span><div class="seg" data-key="voice"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
@@ -652,7 +697,7 @@ const exOf=id=>({...X[id],...(DOSE[id]||{}),_id:id});
 const catMin=cs=>Math.max(1,Math.round(cs.reduce((a,c)=>a+c.ex.reduce((b,id)=>b+estimate(exOf(id)),0),0)/60));
 const eqTxt=e=>(e.eq||[]).map(q=>EQ[q]).join('·');
 function renderTop(){
- $('sports').innerHTML='<button class="homebtn" id="gohome" aria-label="홈으로">⌂</button>'+SP.filter(s=>vis(s)||s===sp).map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+(editing?'<button class="ord" id="ordbtn">완료</button>':'<button class="ord" id="setbtn" aria-label="설정">⚙ 설정</button>');
+ $('sports').innerHTML='<button class="homebtn" id="gohome" aria-label="홈으로">⌂</button>'+SP.filter(s=>vis(s)||s===sp).map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+(editing?'<button class="ord" id="ordbtn">완료</button>':'<span class="ordw"><button class="ord" id="logbtn" aria-label="운동 기록">📊 기록</button><button class="ord" id="setbtn" aria-label="설정">⚙ 설정</button></span>');
  $('sports').classList.toggle('editing',editing);
  const has=!!sp.cats;['main','row2','strip'].forEach(i=>$(i).style.display=has?'':'none');
  $('empty').innerHTML=has?'':`<div class="empty"><strong>${sp.name} 루틴 준비 중</strong>예정 구성: ${sp.soon}<br>운동 데이터만 추가하면 같은 화면으로 바로 사용할 수 있습니다.</div>`;
@@ -708,13 +753,13 @@ function adjDose(f,d){if(T&&T.i>=0&&!T.done)return;const[st_,mn,mx]=DSTEP[f],id=
  const o={...(DOSE[id]||{}),[f]:v};if(v===X[id][f])delete o[f];if(Object.keys(o).length)DOSE[id]=o;else delete DOSE[id];store.set('hc-dose',DOSE);
  ex=exOf(id);resetT();renderTop()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function startSeg(i){if(i===0){setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?('완료. '):'';
+function startSeg(i){if(i===0){T.st0=Date.now();setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?('완료. '):'';
  if(!s)say(`${ex.name} 완료${cfg.auto&&cat.ex[st.i+1]?'. 10초 후 '+exOf(cat.ex[st.i+1]).name:''}`);
  else if(s.k==='prep')say(s.sw?`${pre}${s.sw} 준비`:`${ex.name}. ${(ex.prep||5)>5?'기구 세팅':'준비'}`);
  else if(s.k==='work')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else if(s.k==='reps')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else say(`${pre}휴식 ${s.dur}초`);
- if(!s){T.done=true;setTimeout(doseUI);T.run=false;if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);if(cfg.auto&&cat.ex[st.i+1])T.autoAt=Date.now()+10000;drawT();return}
+ if(!s){T.done=true;setTimeout(doseUI);T.run=false;logAdd();if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);if(cfg.auto&&cat.ex[st.i+1])T.autoAt=Date.now()+10000;drawT();return}
  if(s.dur){T.left=s.dur*1000;T.end=Date.now()+T.left;T.run=true}else T.run=false;
  if(s.k==='reps'&&cfg.rmode==='auto'){T.rp=0;T.rpAt=Date.now();T.run=true;T.lc=0}
  if(s.k!=='prep')beep(s.k==='rest'?520:880,.18);drawT()}
@@ -752,6 +797,7 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='spdDn'||b.id==='spdUp')setSpd(stepSpd(spd,b.id==='spdUp'?1:-1));
  else if(b.id==='cfgDn'||b.id==='cfgUp'){cfg.spd=stepSpd(cfg.spd,b.id==='cfgUp'?1:-1);store.set('hc-cfg',cfg);setSpd(cfg.spd)}
  else if(b.id==='setbtn'||b.id==='setbtnH')openSet();
+ else if(b.id==='logbtn'||b.id==='logbtnH')openLog();
  else if(b.id==='gohome'){hsel=sp.id;resumed=true;setView('home')}
  else if(b.id==='resume'){choose(st.s,st.c);setView('work')}
  else if(b.id==='resx'){store.set('hc-resume',null);renderHome()}
@@ -805,6 +851,41 @@ function voiceUI(){const b=$('voice');if(!b)return;b.textContent=!VSUP?'음성�
 /* 설정 창 */
 function segUI(){document.querySelectorAll('#setm .seg').forEach(s=>{const k=s.dataset.key,cur=k==='voice'||k==='wake'||k==='auto'?(cfg[k]?'1':'0'):String(cfg[k]);s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===cur)))})}
 function hideUI(){const v=$('vchips');if(v)v.innerHTML=SP.map(s=>`<button data-unhide="${s.id}" aria-pressed="${!HIDE.includes(s.id)}">${HIDE.includes(s.id)?'＋ ':'✓ '}${s.name}</button>`).join('')}
+/* ===== 운동 기록 ===== */
+const DAY=d=>new Date(d).toLocaleDateString('sv');
+let LOG=store.get('hc-log',null);
+if(!LOG){LOG=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^hc-done-\d{4}-\d\d-\d\d$/.test(k)){const d=k.slice(8);(store.get(k,[])||[]).forEach((id,j)=>{if(X[id]){const s=SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(id))),c=s&&s.cats.find(y=>!y.com&&y.ex.includes(id));LOG.push({d,t:new Date(d+'T12:00').getTime()+j,id,s:s&&s.id,c:c&&c.id,old:1})}})}}}catch(e){}LOG.sort((a,b)=>a.t-b.t);store.set('hc-log',LOG)}
+let lper='week';
+function logAdd(){const sec=T.st0?Math.round((Date.now()-T.st0)/1000):0,est=estimate(ex);
+ LOG.push({d:DAY(Date.now()),t:Date.now(),id:ex._id||cat.ex[st.i],s:st.s,c:st.c,sets:ex.sets,n:ex.sec||ex.reps,u:ex.sec?'s':'r',side:ex.side?1:0,m:Math.min(sec||est,est*3)});store.set('hc-log',LOG)}
+function logName(e){let s=SP.find(x=>x.id===e.s),c=s&&s.cats&&s.cats.find(x=>x.id===e.c);if(!s){s=SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(e.id)));c=s&&s.cats.find(y=>!y.com&&y.ex.includes(e.id))}return[s&&s.name,c&&c.name].filter(Boolean).join(' · ')}
+function logMin(es){return Math.round(es.reduce((a,e)=>a+(e.m||estimate(exOf(e.id))),0)/60)}
+function renderLog(){const now=new Date(),td=DAY(now);
+ const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));const from=lper==='week'?DAY(mon):lper==='month'?td.slice(0,8)+'01':'0000';
+ const es=LOG.filter(e=>e.d>=from&&X[e.id]),days=[...new Set(es.map(e=>e.d))];
+ const all=new Set(LOG.map(e=>e.d));let sk=0;const c=new Date(now);if(!all.has(td))c.setDate(c.getDate()-1);while(all.has(DAY(c))){sk++;c.setDate(c.getDate()-1)}
+ const cnt={};LOG.forEach(e=>cnt[e.d]=(cnt[e.d]||0)+1);
+ const W=15,start=new Date(mon);start.setDate(mon.getDate()-7*(W-1));let heat='';for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=DAY(d),n=cnt[k]||0;heat+=`<i class="${k>td?'fu':n>=6?'l3':n>=3?'l2':n?'l1':''}${k===td?' td':''}" title="${k} · ${n}개"></i>`}
+ const bySp={};es.forEach(e=>{const n=(SP.find(x=>x.id===e.s)||{}).name||'기타';bySp[n]=(bySp[n]||0)+1});const spl=Object.entries(bySp).sort((a,b)=>b[1]-a[1]),mx=spl.length?spl[0][1]:1;
+ const byEx={};es.forEach(e=>{const k=X[e.id].name;(byEx[k]=byEx[k]||{n:0,e}).n++;if(e.s)byEx[k].e=e});const top=Object.values(byEx).sort((a,b)=>b.n-a.n).slice(0,5);
+ const dl=[...days].sort().reverse().slice(0,lper==='all'?30:31);
+ const dose=e=>e.sets?`${e.sets}세트 × ${e.n}${e.u==='s'?'초':'회'}${e.side?' (좌우)':''}`:'';
+ const wd=d=>{const x=new Date(d+'T12:00');return`${x.getMonth()+1}/${x.getDate()} (${'일월화수목금토'[x.getDay()]})${d===td?' · 오늘':''}`};
+ $('logbody').innerHTML=`<div class="lper">${[['week','이번 주'],['month','이번 달'],['all','전체']].map(([k,l])=>`<button data-lper="${k}" aria-pressed="${lper===k}">${l}</button>`).join('')}</div>
+ <div class="lstat"><div><b>${days.length}</b><small>운동한 날</small></div><div><b>${es.length}</b><small>완료 운동</small></div><div><b>${logMin(es)}</b><small>분 (약)</small></div><div><b>${sk}</b><small>연속 일수</small></div></div>
+ <div class="lsec">최근 15주<small>진할수록 많이 · 주황 테두리 = 오늘</small></div><div class="lheat">${heat}</div>
+ ${es.length?`<div class="lsec">종목별</div>${spl.map(([n,v])=>`<div class="lbar"><b>${n}</b><span><i style="width:${v/mx*100}%"></i></span><em>${v}개</em></div>`).join('')}
+ <div class="lsec">자주 한 운동<small>누르면 바로 그 운동으로</small></div><div class="ltop">${top.map(o=>`<button data-lgo="${o.e.s||''}|${o.e.c||''}|${o.e.id}"><b>${X[o.id||o.e.id].name}</b><small>${o.n}회</small><span class="go">하기 ›</span></button>`).join('')}</div>
+ <div class="lsec">날짜별 기록</div>${dl.map(d=>{const de=es.filter(e=>e.d===d).sort((a,b)=>b.t-a.t);return`<div class="lday">${wd(d)}<small>${de.length}개 · 약 ${logMin(de)}분</small></div>`+de.map(e=>`<div class="lrow"><b>${X[e.id].name}</b><small>${[logName(e),dose(e)].filter(Boolean).join(' · ')}</small><button class="del" data-ldel="${e.t}" aria-label="기록 삭제">✕</button></div>`).join('')}).join('')}`
+ :`<p class="lempty">${lper==='week'?'이번 주':lper==='month'?'이번 달':''} 기록이 아직 없어요.<br>운동을 끝까지 마치면 자동으로 기록됩니다.</p>`}`}
+function openLog(){renderLog();$('logm').hidden=false;$('logm').querySelector('.sheet').scrollTop=0;$('logclose').focus({preventScroll:true})}
+$('logm').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='logm'||(b&&b.id==='logclose')){$('logm').hidden=true;return}if(!b)return;
+ if(b.dataset.lper){lper=b.dataset.lper;renderLog()}
+ else if(b.dataset.ldel){if(b.classList.contains('arm')){LOG=LOG.filter(x=>String(x.t)!==b.dataset.ldel);store.set('hc-log',LOG);renderLog()}else{document.querySelectorAll('#logm .del.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});b.classList.add('arm');b.textContent='삭제'}}
+ else if(b.dataset.lgo){const[s_,c_,id]=b.dataset.lgo.split('|');let S=SP.find(x=>x.id===s_&&x.cats),C=S&&S.cats.find(x=>x.id===c_&&x.ex.includes(id));if(!C){for(const x of SP){if(!x.cats)continue;const y=x.cats.find(z=>z.ex.includes(id));if(y){S=x;C=y;break}}}if(!C)return;$('logm').hidden=true;st.i=C.ex.indexOf(id);choose(S.id,C.id);setView('work')}
+ else if(b.id==='logexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'}));a.download=`홈트기록_${DAY(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('logm').hidden)$('logm').hidden=true});
+
 function openSet(){segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setclose').focus()}
 function closeSet(){$('setm').hidden=true}
 $('setm').addEventListener('click',e=>{if(e.target.id==='setm')closeSet()});
@@ -835,7 +916,7 @@ function renderHome(){const act=SP.filter(s=>s.cats&&vis(s)),soon=SP.filter(s=>!
   const RZ=store.get('hc-resume',null),fresh=RZ&&RZ.s===st.s&&RZ.c===st.c&&Date.now()-RZ.ts<12*3600e3,allDone=RC&&RC.ex.every(x=>done.includes(x));
   if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
- $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
+ $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="logbtnH">📊 기록</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
  <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s.cats.length}분류</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
  ${soon.length?`<p class="hsoon">준비 중: ${soon.map(s=>s.name).join(' · ')}</p>`:''}
  <div class="hsec"><h3>${S.name}</h3><span>${S.cats.length}개 분류 · 운동 순서대로 · 누르면 바로 시작</span></div>

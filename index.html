@@ -110,6 +110,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .tlabel{flex:1 1 auto}
 .spd{display:flex;align-items:center;gap:2px;flex:none}
 .spd button{width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);font-weight:900;font-size:17px;line-height:1}
+.spd .spl{font-style:normal;font-size:12px;font-weight:700;opacity:.85;margin-right:3px}
 .spd b{font:700 16px "Barlow Condensed",sans-serif;min-width:40px;text-align:center}
 .sheet .spd button{background:var(--soft);color:var(--ink);width:38px;height:38px}
 .tgl .wake{flex:1}
@@ -435,7 +436,7 @@ function setEx(i){
  <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
  <div class="meta" id="meta"></div>
- <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span>${ex.sec?'':'<span class="spd" title="반복 속도"><button id="spdDn" aria-label="느리게">−</button><b id="spdV"></b><button id="spdUp" aria-label="빠르게">+</button></span>'}<span class="dots" id="dots"></span></div>
+ <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span>${ex.sec?'':'<span class="spd" title="반복 속도"><i class="spl">속도</i><button id="spdDn" aria-label="속도 느리게">−</button><b id="spdV"></b><button id="spdUp" aria-label="속도 빠르게">+</button></span>'}<span class="dots" id="dots"></span></div>
  <div class="tmain"><div class="big" id="big"></div><div class="ctrl"><button class="pri" id="go"></button><button class="sec" id="skip">건너뛰기</button><button class="sec" id="reset">처음</button></div></div>
  <div class="prog"><i id="pg"></i></div>
  <div class="tgl"><button class="wake" id="voice" aria-pressed="false"></button><button class="wake" id="wake" aria-pressed="false"></button></div></div>`;

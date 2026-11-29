@@ -104,7 +104,23 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .timer{border-radius:14px;background:var(--ink);color:var(--bg);padding:9px 12px;flex:none}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tlabel{font-size:13px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tgl{display:flex;gap:5px;flex:none}
+.tgl{display:flex;gap:6px;margin-top:8px}
+.tgl .wake{flex:1}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px;padding:16px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 10px 40px rgba(0,0,0,.3)}
+@media(min-width:700px){.modal{align-items:center}}
+.sheet h3{margin:0;font-size:20px}
+.sheet .sub{margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.srow>span{font-weight:700;font-size:15px}
+.srow small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;min-height:36px;padding:0 11px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--clay);color:#fff}
+.sbtn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px}
+.sbtn.warn{color:#c0392b}
+.sclose{width:100%;margin-top:12px;border:0;border-radius:12px;min-height:46px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
 .wake{border:0;border-radius:999px;font-size:12px;font-weight:700;padding:0 10px;min-height:32px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);flex:none}
 .wake[aria-pressed=true]{background:#f5c542;color:#15211b}
 .dots{display:flex;gap:5px;flex:none}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}.dots i.on{background:var(--clay);border-color:var(--clay);opacity:1}
@@ -141,7 +157,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
-<div class="row2" id="row2"><div class="cats" id="cats"></div><div class="meta" id="meta"></div><button class="themeb" id="theme" aria-label="화면 테마"></button></div>
+<div class="row2" id="row2"><div class="cats" id="cats"></div><div class="meta" id="meta"></div></div>
 <div class="strip" id="strip"></div>
 <div class="main" id="main">
   <section class="stage" aria-label="운동 자세 그림">
@@ -153,6 +169,17 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 </div>
 <div id="empty"></div>
 </div>
+<div class="modal" id="setm" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+ <h3 id="setT">설정</h3><p class="sub">앱을 열 때 적용되는 기본값입니다. 운동 중 켜고 끄기는 타이머 아래 버튼으로 하세요.</p>
+ <div class="srow"><span>음성안내<small>앱 시작 시 기본 상태</small></span><div class="seg" data-key="voice"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
+ <div class="srow"><span>음성 속도</span><div class="seg" data-key="rate"><button data-v="0.9">느리게</button><button data-v="1.05">보통</button><button data-v="1.25">빠르게</button></div></div>
+ <div class="srow"><span>경과 시간 안내<small>"10초, 20초…" 읽어주는 간격</small></span><div class="seg" data-key="gap"><button data-v="10">10초</button><button data-v="15">15초</button><button data-v="30">30초</button><button data-v="0">안 함</button></div></div>
+ <div class="srow"><span>화면켜짐유지<small>앱 시작 시 기본 상태</small></span><div class="seg" data-key="wake"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
+ <div class="srow"><span>화면 테마</span><div class="seg" data-key="theme"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
+ <div class="srow"><span>종목 순서<small>드래그로 순서 변경</small></span><button class="sbtn" id="ordgo">순서 편집하기</button></div>
+ <div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
+ <button class="sclose" id="setclose">닫기</button>
+</div></div>
 <script>
 {
 const quad={t:72,ln:[0,-90],lf:[0,-90],af:[0,0]};
@@ -278,9 +305,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const today='hc-done-'+new Date().toLocaleDateString('sv');
 let done=store.get(today,[]);
 /* 화면 테마: 자동(기기 설정) → 라이트 → 다크 */
-let theme=store.get('hc-theme','auto');
-const THL={auto:'◐ 자동',light:'☀ 라이트',dark:'☾ 다크'};
-function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);const b=$('theme');if(b){b.textContent=THL[theme];b.title='화면 테마: '+THL[theme]+' (눌러서 변경)'}}
+const cfg={voice:true,wake:true,theme:'auto',rate:1.05,gap:10,...store.get('hc-cfg',{})};
+function applyTheme(){const r=document.documentElement;if(cfg.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',cfg.theme)}
 applyTheme();
 {const O=store.get('hc-order',null);if(Array.isArray(O))SP.sort((a,b)=>{const i=O.indexOf(a.id),j=O.indexOf(b.id);return(i<0?99:i)-(j<0?99:j)})}
 let editing=false,drag=null,lp=null;
@@ -358,7 +384,7 @@ const estimate=e=>e.sets*(e.sec?e.sec:e.reps*3)*(e.side?2:1)+e.rest*(e.sets-1)+2
 const catMin=cs=>Math.max(1,Math.round(cs.reduce((a,c)=>a+c.ex.reduce((b,id)=>b+estimate(X[id]),0),0)/60));
 const eqTxt=e=>(e.eq||[]).map(q=>EQ[q]).join('·');
 function renderTop(){
- $('sports').innerHTML=SP.map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+`<button class="ord" id="ordbtn">${editing?'완료':'⇄ 순서'}</button>`;
+ $('sports').innerHTML=SP.map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+(editing?'<button class="ord" id="ordbtn">완료</button>':'<button class="ord" id="setbtn" aria-label="설정">⚙ 설정</button>');
  $('sports').classList.toggle('editing',editing);
  const has=!!sp.cats;['main','row2','strip'].forEach(i=>$(i).style.display=has?'':'none');
  $('empty').innerHTML=has?'':`<div class="empty"><strong>${sp.name} 루틴 준비 중</strong>예정 구성: ${sp.soon}<br>운동 데이터만 추가하면 같은 화면으로 바로 사용할 수 있습니다.</div>`;
@@ -385,9 +411,10 @@ function setEx(i){
  <div class="dose"><div><small>세트</small><strong>${ex.sets}<em>세트</em></strong></div><div><small>${ex.sec?'시간':'반복'}</small><strong>${ex.sec||ex.reps}<em>${ex.sec?'초':'회'}${ex.side?' · 좌우 각':''}</em></strong></div><div><small>휴식</small><strong>${ex.rest}<em>초</em></strong></div></div>
  <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
- <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><span class="tgl"><button class="wake" id="voice" aria-pressed="false"></button><button class="wake" id="wake" aria-pressed="false"></button></span><span class="dots" id="dots"></span></div>
+ <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><span class="dots" id="dots"></span></div>
  <div class="tmain"><div class="big" id="big"></div><div class="ctrl"><button class="pri" id="go"></button><button class="sec" id="skip">건너뛰기</button><button class="sec" id="reset">처음</button></div></div>
- <div class="prog"><i id="pg"></i></div></div>`;
+ <div class="prog"><i id="pg"></i></div>
+ <div class="tgl"><button class="wake" id="voice" aria-pressed="false"></button><button class="wake" id="wake" aria-pressed="false"></button></div></div>`;
  renderStrip();resetT();wakeUI();voiceUI()}
 function choose(sid,cid){sp=SP.find(s=>s.id===sid)||SP[0];st.s=sp.id;
  if(sp.cats){cat=sp.cats.find(c=>c.id===cid)||sp.cats[0];st.c=cat.id}
@@ -425,14 +452,19 @@ function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
  $('go').textContent=T.done?'다시':!s?'시작':s.k==='reps'?'세트 완료':T.run?'일시정지':'계속'}
 setInterval(()=>{if(!T||!T.run)return;const rem=T.end-Date.now(),sec=Math.ceil(rem/1000);
  if(sec<=3&&sec>0&&sec!==T.last){T.last=sec;beep(660,.08)}
- {const s=T.s[T.i];if(s&&s.k==='work'){const el=Math.floor((s.dur*1000-rem)/1000);if(el>0&&el%10===0&&el<s.dur&&el!==T.ms){T.ms=el;say(el+'초')}}}
+ {const s=T.s[T.i];if(s&&s.k==='work'){const el=Math.floor((s.dur*1000-rem)/1000);if(el>0&&cfg.gap&&el%cfg.gap===0&&el<s.dur&&el!==T.ms){T.ms=el;say(el+'초')}}}
  if(rem<=0){T.last=0;startSeg(T.i+1)}else drawT()},200);
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s){if(editing)return;st.i=0;choose(b.dataset.s,null)}
- else if(b.id==='wake'){wakeOn=!wakeOn;store.set('hc-wake',wakeOn);if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}
- else if(b.id==='theme'){theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('hc-theme',theme);applyTheme()}
- else if(b.id==='voice'){voiceOn=!voiceOn;store.set('hc-voice',voiceOn);voiceUI();if(voiceOn)say('음성 안내 켬');else try{speechSynthesis.cancel()}catch(e){}}
+ else if(b.id==='wake'){wakeOn=!wakeOn;if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}
+ else if(b.id==='setbtn')openSet();
+ else if(b.id==='setclose')closeSet();
+ else if(b.id==='ordgo'){closeSet();editing=true;renderTop()}
+ else if(b.id==='resetdone'){if(b.dataset.arm){done=[];store.set(today,done);renderStrip();b.textContent='초기화됨';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='한 번 더 누르면 초기화'}}
+ else if(b.closest('.seg')){const k=b.closest('.seg').dataset.key,v=b.dataset.v;cfg[k]=k==='theme'?v:(k==='voice'||k==='wake')?v==='1':+v;store.set('hc-cfg',cfg);
+  if(k==='theme')applyTheme();if(k==='voice'){voiceOn=cfg.voice;voiceUI()}if(k==='wake'){wakeOn=cfg.wake;if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}if(k==='rate')say('음성 속도 확인');segUI()}
+ else if(b.id==='voice'){voiceOn=!voiceOn;voiceUI();if(voiceOn)say('음성안내 켬');else try{speechSynthesis.cancel()}catch(e){}}
  else if(b.id==='ordbtn'){editing=!editing;renderTop()}
  else if(b.dataset.c){st.i=0;choose(sp.id,b.dataset.c)}
  else if(b.dataset.i!==undefined)setEx(+b.dataset.i);
@@ -453,23 +485,29 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else{T.end=Date.now()+T.left;T.run=true;drawT();say('계속')}}
 });
 /* 화면 켜짐 유지: 앱이 보이는 동안 유지, 다른 앱 갔다 오면 자동 재요청 */
-let wl=null,wakeOn=store.get('hc-wake',true);
+let wl=null,wakeOn=cfg.wake;
 const WSUP='wakeLock' in navigator;
 async function wakeReq(){if(!wakeOn||wl||!WSUP||document.visibilityState!=='visible')return;
  try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;wakeUI()})}catch(e){wl=null}wakeUI()}
 function wakeUI(){const b=$('wake');if(!b)return;
- b.textContent=!WSUP?'☀ 미지원':!wakeOn?'☀ 끔':wl?'☀ 화면유지':'☀ 대기';
+ b.textContent=!WSUP?'화면켜짐유지 미지원':!wakeOn?'화면켜짐유지 끔':wl?'화면켜짐유지 켬':'화면켜짐유지 대기';
  b.setAttribute('aria-pressed',String(!!(wakeOn&&wl)));b.disabled=!WSUP;
  b.title=!WSUP?'이 브라우저는 화면 켜짐 유지를 지원하지 않습니다':'눌러서 켜기/끄기'}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeReq()});
 document.addEventListener('pointerdown',()=>{if(!wl)wakeReq()},true);
 /* 음성 안내: 운동명·세트·시간·시작·일시정지·10초 단위 경과·완료·휴식 */
-let voiceOn=store.get('hc-voice',true),koV=null;
+let voiceOn=cfg.voice,koV=null;
 const VSUP='speechSynthesis' in window;
 function pickV(){try{const v=speechSynthesis.getVoices();koV=v.find(x=>/^ko/i.test(x.lang))||null}catch(e){}}
 if(VSUP){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
-function say(t){if(!voiceOn||!VSUP)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koV)u.voice=koV;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
-function voiceUI(){const b=$('voice');if(!b)return;b.textContent=!VSUP?'♪ 미지원':voiceOn?'♪ 음성':'♪ 끔';b.setAttribute('aria-pressed',String(VSUP&&voiceOn));b.disabled=!VSUP;b.title='음성 안내 켜기/끄기'}
+function say(t){if(!voiceOn||!VSUP)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(koV)u.voice=koV;u.rate=cfg.rate;speechSynthesis.speak(u)}catch(e){}}
+function voiceUI(){const b=$('voice');if(!b)return;b.textContent=!VSUP?'음성안내 미지원':voiceOn?'음성안내 켬':'음성안내 끔';b.setAttribute('aria-pressed',String(VSUP&&voiceOn));b.disabled=!VSUP;b.title='음성 안내 켜기/끄기'}
+/* 설정 창 */
+function segUI(){document.querySelectorAll('#setm .seg').forEach(s=>{const k=s.dataset.key,cur=k==='voice'||k==='wake'?(cfg[k]?'1':'0'):String(cfg[k]);s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===cur)))})}
+function openSet(){segUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setclose').focus()}
+function closeSet(){$('setm').hidden=true}
+$('setm').addEventListener('click',e=>{if(e.target.id==='setm')closeSet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)closeSet()});
 /* 종목 순서 드래그: 길게 누르거나 '순서' 버튼 → 편집 모드 */
 {const sb=$('sports');
  sb.addEventListener('contextmenu',e=>{if(e.target.closest('[data-s]'))e.preventDefault()});

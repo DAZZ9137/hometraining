@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1d6b43"/>
-  <g fill="#185c39"><rect x="0" width="64" height="512"/><rect x="128" width="64" height="512"/><rect x="256" width="64" height="512"/><rect x="384" width="64" height="512"/></g>
+  <rect width="512" height="512" fill="#3f9165"/>
+  <g fill="#38855b"><rect x="0" width="64" height="512"/><rect x="128" width="64" height="512"/><rect x="256" width="64" height="512"/><rect x="384" width="64" height="512"/></g>
   <rect x="96" y="410" width="320" height="20" rx="10" fill="#0e3f27"/>
   <g stroke="#f4f1ea" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none">
     <polyline points="186,128 196,196 238,214"/>

@@ -49,6 +49,7 @@ button:disabled{opacity:.35;cursor:default}
 .cats button.com::before{content:"";width:6px;height:6px;border-radius:50%;background:#7a5bd1}
 .cats button[aria-pressed=true]{background:var(--clay);box-shadow:none;color:#fff}
 .cats button[aria-pressed=true] span{color:#fff;opacity:.9}
+.themeb{flex:none;border:0;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.08);min-height:40px;padding:0 11px;font-size:13px;font-weight:700;white-space:nowrap}
 .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex:none}
 .pbar{width:70px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--grass)}
@@ -139,7 +140,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
-<div class="row2" id="row2"><div class="cats" id="cats"></div><div class="meta" id="meta"></div></div>
+<div class="row2" id="row2"><div class="cats" id="cats"></div><div class="meta" id="meta"></div><button class="themeb" id="theme" aria-label="화면 테마"></button></div>
 <div class="strip" id="strip"></div>
 <div class="main" id="main">
   <section class="stage" aria-label="운동 자세 그림">
@@ -275,6 +276,11 @@ const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const today='hc-done-'+new Date().toLocaleDateString('sv');
 let done=store.get(today,[]);
+/* 화면 테마: 자동(기기 설정) → 라이트 → 다크 */
+let theme=store.get('hc-theme','auto');
+const THL={auto:'◐ 자동',light:'☀ 라이트',dark:'☾ 다크'};
+function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);const b=$('theme');if(b){b.textContent=THL[theme];b.title='화면 테마: '+THL[theme]+' (눌러서 변경)'}}
+applyTheme();
 {const O=store.get('hc-order',null);if(Array.isArray(O))SP.sort((a,b)=>{const i=O.indexOf(a.id),j=O.indexOf(b.id);return(i<0?99:i)-(j<0?99:j)})}
 let editing=false,drag=null,lp=null;
 let st=store.get('hc-last2',{s:'baseball',c:'stretch',i:0});
@@ -419,6 +425,7 @@ setInterval(()=>{if(!T||!T.run)return;const rem=T.end-Date.now(),sec=Math.ceil(r
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s){if(editing)return;st.i=0;choose(b.dataset.s,null)}
  else if(b.id==='wake'){wakeOn=!wakeOn;store.set('hc-wake',wakeOn);if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}
+ else if(b.id==='theme'){theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('hc-theme',theme);applyTheme()}
  else if(b.id==='ordbtn'){editing=!editing;renderTop()}
  else if(b.dataset.c){st.i=0;choose(sp.id,b.dataset.c)}
  else if(b.dataset.i!==undefined)setEx(+b.dataset.i);

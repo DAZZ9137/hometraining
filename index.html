@@ -523,6 +523,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)c
   const ids=[...sb.querySelectorAll('[data-s]')].map(x=>x.dataset.s);store.set('hc-order',ids);SP.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))};
  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end)}
 choose(st.s,st.c);
+wakeReq();
 requestAnimationFrame(frame);
 }
 </script>

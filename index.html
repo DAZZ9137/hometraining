@@ -156,6 +156,49 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .prog{height:5px;border-radius:3px;background:color-mix(in srgb,var(--bg) 22%,transparent);overflow:hidden;margin-top:7px}.prog i{display:block;height:100%;width:0;background:var(--clay)}
 .empty{margin:16px;padding:44px 20px;border:1.5px dashed var(--line);border-radius:18px;text-align:center;color:var(--mute)}
 .empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+/* 홈 화면 */
+body.v-home .sports,body.v-home .row2,body.v-home .strip,body.v-home .main,body.v-home #empty{display:none}
+body:not(.v-home) .home{display:none}
+.home{flex:1 1 auto;min-height:0;overflow:auto;padding:16px max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hhead h2{margin:0;font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.15}
+.hhead button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:42px;padding:0 14px;font-weight:700;font-size:14px}
+.htiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.htile{position:relative;border:0;border-radius:18px;overflow:hidden;min-height:132px;padding:12px;text-align:left;color:var(--chalk);background:repeating-linear-gradient(90deg,var(--grass) 0 34px,var(--grass2) 34px 68px);display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .15s}
+.htile svg{position:absolute;right:-6px;top:-4px;width:72%;height:84%;opacity:.95}
+.htile b{position:relative;font-size:22px;font-weight:900;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.htile small{position:relative;font-size:12px;opacity:.9}
+.htile[aria-pressed=true]{outline:3px solid var(--clay);outline-offset:2px;transform:translateY(-2px)}
+.hres{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:10px 14px 10px 10px;margin-bottom:12px;text-align:left;background:var(--ink);color:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hres .tb{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 14px,var(--grass2) 14px 28px)}
+.hres .tb svg{width:100%;height:100%;display:block}
+.hres div{min-width:0;flex:1}
+.hres small{display:block;font-size:12px;font-weight:700;color:#f5c542}
+.hres b{display:block;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hres span{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hres .go{flex:none;font-size:15px;font-weight:800;color:#fff;background:var(--clay);border-radius:999px;padding:8px 14px;opacity:1}
+.hsoon{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.hsec{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px}
+.hsec h3{margin:0;font-size:20px;font-weight:900}
+.hsec span{font-size:13px;color:var(--mute)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.hcard{border:1.5px solid var(--line);background:var(--bg);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.hcard:active{transform:scale(.99)}
+.hct{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hct b{font-size:18px;font-weight:900;line-height:1.2}
+.hct small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.hct .com{flex:none;font-size:11px;font-weight:700;color:#fff;background:#7a5bd1;border-radius:6px;padding:2px 7px}
+.hth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hth figure{margin:0;min-width:0}
+.hth .tb{aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 14px,var(--grass2) 14px 28px)}
+.hth .tb svg{width:100%;height:100%;display:block}
+.hth figcaption{font-size:11px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.hcf{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.hcf .go{font-size:14px;font-weight:800;color:var(--clayt)}
+.hcf .bar{flex:0 1 90px;height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin:0 8px}.hcf .bar i{display:block;height:100%;background:var(--grass)}
+.sports .homebtn{font-size:18px;padding:0 14px}
+@media(max-width:699px){.htiles{grid-template-columns:repeat(2,minmax(0,1fr))}.htile{min-height:118px}.htile b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.htile{transition:none}}
 /* 한 화면 모드: 세로 560px 이상 모든 기기 (아이폰 세로·폴드·태블릿) */
 @media (min-height:560px){
  body{height:100dvh;overflow:hidden}
@@ -186,6 +229,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
+<section class="home" id="home" aria-label="홈"></section>
 <div class="row2" id="row2"><div class="cats" id="cats"></div></div>
 <div class="strip" id="strip"></div>
 <div class="main" id="main">
@@ -366,6 +410,7 @@ function applyTheme(){const r=document.documentElement;if(cfg.theme==='auto')r.r
 applyTheme();
 {const O=store.get('hc-order',null);if(Array.isArray(O))SP.sort((a,b)=>{const dz=O.indexOf('diet'),ix=id=>{const k=O.indexOf(id);return k>=0?k:id==='park'&&dz>=0?dz+.5:99};return ix(a.id)-ix(b.id)})}
 let editing=false,drag=null,lp=null;
+const HASLAST=!!store.get('hc-last2',null);
 let st=store.get('hc-last2',{s:'baseball',c:'stretch',i:0});
 let sp,cat,ex,t0=0,paused=RM;
 const FL=180,BAR=16;
@@ -458,7 +503,7 @@ const exOf=id=>({...X[id],...(DOSE[id]||{}),_id:id});
 const catMin=cs=>Math.max(1,Math.round(cs.reduce((a,c)=>a+c.ex.reduce((b,id)=>b+estimate(exOf(id)),0),0)/60));
 const eqTxt=e=>(e.eq||[]).map(q=>EQ[q]).join('·');
 function renderTop(){
- $('sports').innerHTML=SP.map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+(editing?'<button class="ord" id="ordbtn">완료</button>':'<button class="ord" id="setbtn" aria-label="설정">⚙ 설정</button>');
+ $('sports').innerHTML='<button class="homebtn" id="gohome" aria-label="홈으로">⌂</button>'+SP.map(s=>`<button role="tab" data-s="${s.id}" aria-selected="${s===sp}"${s.soon?' class="soon"':''}>${s.name}<small>${s.soon?'준비중':`${s.cats.length}분류`}</small></button>`).join('')+(editing?'<button class="ord" id="ordbtn">완료</button>':'<button class="ord" id="setbtn" aria-label="설정">⚙ 설정</button>');
  $('sports').classList.toggle('editing',editing);
  const has=!!sp.cats;['main','row2','strip'].forEach(i=>$(i).style.display=has?'':'none');
  $('empty').innerHTML=has?'':`<div class="empty"><strong>${sp.name} 루틴 준비 중</strong>예정 구성: ${sp.soon}<br>운동 데이터만 추가하면 같은 화면으로 바로 사용할 수 있습니다.</div>`;
@@ -553,7 +598,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(b.id==='doseReset'){delete DOSE[ex._id];store.set('hc-dose',DOSE);ex=exOf(ex._id);resetT();renderTop()}
  else if(b.id==='spdDn'||b.id==='spdUp')setSpd(stepSpd(spd,b.id==='spdUp'?1:-1));
  else if(b.id==='cfgDn'||b.id==='cfgUp'){cfg.spd=stepSpd(cfg.spd,b.id==='cfgUp'?1:-1);store.set('hc-cfg',cfg);setSpd(cfg.spd)}
- else if(b.id==='setbtn')openSet();
+ else if(b.id==='setbtn'||b.id==='setbtnH')openSet();
+ else if(b.id==='gohome'){hsel=sp.id;resumed=true;setView('home')}
+ else if(b.id==='resume'){choose(st.s,st.c);setView('work')}
+ else if(b.dataset.hs){hsel=b.dataset.hs;renderHome()}
+ else if(b.dataset.hc){const[s_,c_]=b.dataset.hc.split('|');st.i=0;choose(s_,c_);setView('work')}
  else if(b.id==='setclose')closeSet();
  else if(b.id==='ordgo'){closeSet();editing=true;renderTop()}
  else if(b.id==='resetdone'){if(b.dataset.arm){done=[];store.set(today,done);renderStrip();b.textContent='초기화됨';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='한 번 더 누르면 초기화'}}
@@ -618,7 +667,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)c
  const end=()=>{clearTimeout(lp);lp=null;if(!drag)return;drag.classList.remove('dragging');drag=null;
   const ids=[...sb.querySelectorAll('[data-s]')].map(x=>x.dataset.s);store.set('hc-order',ids);SP.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))};
  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end)}
+/* 홈 화면: 종목 타일 → 분류 카드(운동 썸네일) */
+let view='home',hsel=st.s,resumed=false;const TH={};
+const REP={baseball:'h_sw',body:'h_sq',diet:'g_mc',park:'m_lat'};
+function thumb(id){if(TH[id])return TH[id];const keep=ex;ex=exOf(id);const d=document.createElement('div');d.innerHTML=figHTML('');
+ const f=mkFig(d.firstElementChild,false),K=ex.k,ki=K.length>1?1:0;f.draw(mix({...DEF,...K[ki]},{...DEF,...K[ki]},0));
+ const s=d.querySelector('svg');s.removeAttribute('role');s.setAttribute('aria-hidden','true');ex=keep;return TH[id]=s.outerHTML}
+function renderHome(){const act=SP.filter(s=>s.cats),soon=SP.filter(s=>!s.cats),S=SP.find(s=>s.id===hsel&&s.cats)||act[0];hsel=S.id;
+ const nEx=s=>new Set(s.cats.flatMap(c=>c.ex)).size;
+ let res='';{const RS=SP.find(s=>s.id===st.s&&s.cats),RC=RS&&RS.cats.find(c=>c.id===st.c);
+  if(RC&&(HASLAST||view!=='home'||resumed)){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
+   res=`<button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button>`}}
+ $('home').innerHTML=`<div class="hhead"><h2>어떤 운동을 할까요?</h2><button id="setbtnH">⚙ 설정</button></div>${res}
+ <div class="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}">${thumb(REP[s.id]||s.cats[0].ex[0])}<b>${s.name}</b><small>${s.cats.length}분류 · 운동 ${nEx(s)}개</small></button>`).join('')}</div>
+ ${soon.length?`<p class="hsoon">준비 중: ${soon.map(s=>s.name).join(' · ')}</p>`:''}
+ <div class="hsec"><h3>${S.name}</h3><span>분류를 누르면 바로 시작</span></div>
+ <div class="hgrid">${S.cats.map(c=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
+  return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><div><b>${c.name}</b><small>${c.ex.length}개 · 약 ${catMin([c])}분 · ${c.sub}</small></div>${c.com?'<span class="com">공통</span>':''}</div>
+  <div class="hth">${c.ex.slice(0,4).map(id=>`<figure><div class="tb">${thumb(id)}</div><figcaption>${X[id].name}</figcaption></figure>`).join('')}</div>
+  <div class="hcf"><span>${more>0?`+${more}개 더`:'&nbsp;'}</span><span class="bar"><i style="width:${d/c.ex.length*100}%"></i></span><span>오늘 ${d}/${c.ex.length}</span><span class="go">시작 ›</span></div></button>`}).join('')}</div>`}
+function setView(v){view=v;document.body.classList.toggle('v-home',v==='home');if(v==='home'){renderHome();$('home').scrollTop=0}}
 choose(st.s,st.c);
+setView('home');
 wakeReq();
 requestAnimationFrame(frame);
 }

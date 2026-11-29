@@ -103,6 +103,8 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .timer{border-radius:14px;background:var(--ink);color:var(--bg);padding:9px 12px;flex:none}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tlabel{font-size:13px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wake{border:0;border-radius:999px;font-size:12px;font-weight:700;padding:0 10px;min-height:32px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);flex:none}
+.wake[aria-pressed=true]{background:#f5c542;color:#15211b}
 .dots{display:flex;gap:5px;flex:none}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.55}.dots i.on{background:var(--clay);border-color:var(--clay);opacity:1}
 .tmain{display:flex;align-items:center;gap:10px;margin-top:3px}
 .big{font:700 clamp(40px,6vw,60px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;flex:none;min-width:2.6ch}
@@ -376,10 +378,10 @@ function setEx(i){
  <div class="dose"><div><small>세트</small><strong>${ex.sets}<em>세트</em></strong></div><div><small>${ex.sec?'시간':'반복'}${ex.side?' · 좌우 각':''}</small><strong>${ex.sec||ex.reps}<em>${ex.sec?'초':'회'}</em></strong></div><div><small>휴식</small><strong>${ex.rest}<em>초</em></strong></div></div>
  <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
- <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><span class="dots" id="dots"></span></div>
+ <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span><button class="wake" id="wake" aria-pressed="false"></button><span class="dots" id="dots"></span></div>
  <div class="tmain"><div class="big" id="big"></div><div class="ctrl"><button class="pri" id="go"></button><button class="sec" id="skip">건너뛰기</button><button class="sec" id="reset">처음</button></div></div>
  <div class="prog"><i id="pg"></i></div></div>`;
- renderStrip();resetT()}
+ renderStrip();resetT();wakeUI()}
 function choose(sid,cid){sp=SP.find(s=>s.id===sid)||SP[0];st.s=sp.id;
  if(sp.cats){cat=sp.cats.find(c=>c.id===cid)||sp.cats[0];st.c=cat.id}
  renderTop();if(sp.cats)setEx(st.i);store.set('hc-last2',st)}
@@ -416,6 +418,7 @@ setInterval(()=>{if(!T||!T.run)return;const rem=T.end-Date.now(),sec=Math.ceil(r
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s){if(editing)return;st.i=0;choose(b.dataset.s,null)}
+ else if(b.id==='wake'){wakeOn=!wakeOn;store.set('hc-wake',wakeOn);if(!wakeOn&&wl){wl.release().catch(()=>{});wl=null}else wakeReq();wakeUI()}
  else if(b.id==='ordbtn'){editing=!editing;renderTop()}
  else if(b.dataset.c){st.i=0;choose(sp.id,b.dataset.c)}
  else if(b.dataset.i!==undefined)setEx(+b.dataset.i);
@@ -427,7 +430,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(b.id==='skip'){if(!T.done)startSeg(T.i+1)}
  else if(b.id==='go'){
   if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  wakeReq();
   const s=T.s[T.i];
   if(T.done){resetT();startSeg(0)}
   else if(!s)startSeg(0);
@@ -435,6 +438,17 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(T.run){T.left=T.end-Date.now();T.run=false;drawT()}
   else{T.end=Date.now()+T.left;T.run=true;drawT()}}
 });
+/* 화면 켜짐 유지: 앱이 보이는 동안 유지, 다른 앱 갔다 오면 자동 재요청 */
+let wl=null,wakeOn=store.get('hc-wake',true);
+const WSUP='wakeLock' in navigator;
+async function wakeReq(){if(!wakeOn||wl||!WSUP||document.visibilityState!=='visible')return;
+ try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;wakeUI()})}catch(e){wl=null}wakeUI()}
+function wakeUI(){const b=$('wake');if(!b)return;
+ b.textContent=!WSUP?'화면 켜짐 미지원':!wakeOn?'화면 켜짐 끔':wl?'☀ 화면 켜짐':'☀ 화면 켜짐 대기';
+ b.setAttribute('aria-pressed',String(!!(wakeOn&&wl)));b.disabled=!WSUP;
+ b.title=!WSUP?'이 브라우저는 화면 켜짐 유지를 지원하지 않습니다':'눌러서 켜기/끄기'}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeReq()});
+document.addEventListener('pointerdown',()=>{if(!wl)wakeReq()},true);
 /* 종목 순서 드래그: 길게 누르거나 '순서' 버튼 → 편집 모드 */
 {const sb=$('sports');
  sb.addEventListener('contextmenu',e=>{if(e.target.closest('[data-s]'))e.preventDefault()});

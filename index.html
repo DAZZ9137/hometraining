@@ -136,6 +136,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 .tgl .wake{flex:1}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
 .modal[hidden]{display:none}
+.dbgbtn{display:block;margin:10px auto 0;border:0;background:none;color:var(--mute);font-size:11.5px;text-decoration:underline}
 #syncrow[hidden]{display:none}
 .syst{font-size:13px;color:var(--mute);line-height:1.4}.syst b{color:var(--ink)}
 .syst.on{color:var(--grass2)}.syst.err,.syst.deny{color:var(--clayt)}
@@ -292,8 +293,8 @@ body:not(.v-home) .home{display:none}
 @media(min-width:700px){.htile .htx b{font-size:15px}}
 /* 한 화면 모드: 세로 560px 이상 모든 기기 (아이폰 세로·폴드·태블릿) */
 @media (min-height:560px){
- html,body{height:100%;overflow:hidden;overscroll-behavior:none}
- .app{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;display:flex;flex-direction:column}
+ html,body{height:100%;height:var(--apph,100%);overflow:hidden;overscroll-behavior:none}
+ .app{position:relative;height:100vh;height:var(--apph,100dvh);overflow:hidden;display:flex;flex-direction:column}
  .main{flex:1 1 auto;min-height:0;grid-template-rows:minmax(150px,35%) minmax(0,1fr)}
  .stage{height:auto;min-height:0}
  .info{min-height:0}
@@ -361,6 +362,7 @@ body:not(.v-home) .home{display:none}
  <div class="srow col" id="syncrow" hidden><span>Google 동기화<small>허용된 계정만 · 기록·설정을 내 모든 기기에서 이어서</small></span><div id="syncbox"></div></div>
  <div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
  <button class="sclose" id="setclose">닫기</button>
+ <button class="dbgbtn" id="dbgbtn">화면 진단 표시 켜기/끄기</button>
 </div></div>
 <script>
 {
@@ -1050,11 +1052,11 @@ if(syncVisible())fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오
 syncUI();
 
 
-/* iOS 홈 화면 앱: 일부 iOS 버전이 화면 높이를 실제보다 작게 알려 하단이 비는 문제 보정 */
-{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
- if(ios&&sa){const app=document.querySelector('.app'),fit=()=>{const land=matchMedia('(orientation: landscape)').matches,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),hh=Math.max(innerHeight,full);
-   if(hh>innerHeight+2){app.style.bottom='auto';app.style.height=hh+'px';document.documentElement.style.height=document.body.style.height=hh+'px'}else{app.style.bottom='';app.style.height='';document.documentElement.style.height=document.body.style.height=''}};
-  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))}}
+/* 앱 높이: 실제 보이는 높이로 맞춤 (iOS 26 고정 레이아웃 하단 빈 공간 회피). iOS 홈 화면 앱은 화면 전체 높이 사용 */
+{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,de=document.documentElement;
+ window.__hcH=()=>{const land=matchMedia('(orientation: landscape)').matches,full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+  let hh=Math.max(innerHeight,de.clientHeight);if(ios&&sa)hh=Math.max(hh,full);de.style.setProperty('--apph',hh+'px');return hh};
+ __hcH();addEventListener('resize',__hcH);addEventListener('orientationchange',()=>setTimeout(__hcH,300));if(window.visualViewport)visualViewport.addEventListener('resize',__hcH);addEventListener('pageshow',__hcH)}
 /* 한 화면 모드: 문서·앱 컨테이너가 밀려 올라가지 않게 고정 */
 {const one=matchMedia('(min-height:560px)'),app=document.querySelector('.app');
  const fix=()=>{if(!one.matches)return;if(scrollY||scrollX)scrollTo(0,0);if(app.scrollTop||app.scrollLeft){app.scrollTop=0;app.scrollLeft=0}};
@@ -1062,9 +1064,11 @@ syncUI();
  if(visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fix,50));addEventListener('orientationchange',()=>setTimeout(fix,300))}
 
 /* 화면 진단: 주소 끝에 #debug */
-if(location.hash==='#debug'){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:#000c;color:#fff;font:12px/1.5 monospace;padding:8px 12px;border-radius:8px;white-space:pre;pointer-events:none';document.body.appendChild(d);
+if(location.hash==='#debug')store.set('hc-debug',1);
+document.addEventListener('click',e=>{if(e.target.id==='dbgbtn'){store.set('hc-debug',store.get('hc-debug',0)?0:1);location.reload()}});
+if(store.get('hc-debug',0)){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:#000c;color:#fff;font:12px/1.5 monospace;padding:8px 12px;border-radius:8px;white-space:pre;pointer-events:none';document.body.appendChild(d);
  const pr=document.createElement('div');pr.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(pr);
- const u=()=>{const a=document.querySelector('.app').getBoundingClientRect(),t=document.querySelector('.timer');d.textContent=`inner ${innerWidth}x${innerHeight}\nscreen ${screen.width}x${screen.height}\nvv ${visualViewport?Math.round(visualViewport.height):'-'}\nsafe top ${pr.getBoundingClientRect().top} bot ${innerHeight-pr.getBoundingClientRect().bottom}\napp ${Math.round(a.height)} timer ${t?Math.round(t.getBoundingClientRect().bottom):'-'}\nstandalone ${!!navigator.standalone}`};
+ const u=()=>{const a=document.querySelector('.app').getBoundingClientRect(),t=document.querySelector('.timer');d.textContent=`inner ${innerWidth}x${innerHeight}\nscreen ${screen.width}x${screen.height}\nvv ${visualViewport?Math.round(visualViewport.height):'-'}\nsafe top ${pr.getBoundingClientRect().top} bot ${innerHeight-pr.getBoundingClientRect().bottom}\napp ${Math.round(a.height)} css ${getComputedStyle(document.documentElement).getPropertyValue('--apph')} timer ${t?Math.round(t.getBoundingClientRect().bottom):'-'}\nstandalone ${!!navigator.standalone}`};
  u();setInterval(u,1000)}
 }
 </script>

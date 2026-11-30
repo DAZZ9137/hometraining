@@ -395,7 +395,6 @@ body:not(.v-home) .home{display:none}
  <div class="srow col" id="syncrow" hidden><span>Google 동기화<small>허용된 계정만 · 기록·설정을 내 모든 기기에서 이어서</small></span><div id="syncbox"></div></div>
  <div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
  <button class="sclose" id="setclose">닫기</button>
- <button class="dbgbtn" id="dbgbtn">화면 진단 표시 켜기/끄기</button>
 </div></div>
 <script>
 {
@@ -1103,6 +1102,8 @@ document.addEventListener('submit',async ev=>{if(ev.target.id!=='syAdd')return;e
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.user&&Date.now()-SY.last>60000)syncNow()});
 if(syncVisible())fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오지 못했어요 (네트워크 확인)'));
 syncUI();
+/* 설정 제목 '설정'을 5번 연속 누르면 Google 동기화 항목 표시/숨김 (홈 화면 앱은 #sync 주소를 쓸 수 없어서) */
+{let n=0,t=0;$('setT').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;const on=!store.get('hc-sync-on',0);store.set('hc-sync-on',on?1:0);if(on)fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오지 못했어요'));syncUI();const r=$('syncrow');if(on&&r)r.scrollIntoView({block:'nearest',behavior:'smooth'})}})}
 
 
 /* 앱 높이: 실제 보이는 높이로 맞춤 (iOS 26 고정 레이아웃 하단 빈 공간 회피). iOS 홈 화면 앱은 화면 전체 높이 사용 */
@@ -1118,7 +1119,6 @@ syncUI();
 
 /* 화면 진단: 주소 끝에 #debug */
 if(location.hash==='#debug')store.set('hc-debug',1);
-document.addEventListener('click',e=>{if(e.target.id==='dbgbtn'){store.set('hc-debug',store.get('hc-debug',0)?0:1);location.reload()}});
 if(store.get('hc-debug',0)){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:99;background:#000c;color:#fff;font:12px/1.5 monospace;padding:8px 12px;border-radius:8px;white-space:pre;pointer-events:none';document.body.appendChild(d);
  const pr=document.createElement('div');pr.style.cssText='position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(pr);
  const u=()=>{const a=document.querySelector('.app').getBoundingClientRect(),t=document.querySelector('.timer');d.textContent=`inner ${innerWidth}x${innerHeight}\nscreen ${screen.width}x${screen.height}\nvv ${visualViewport?Math.round(visualViewport.height):'-'}\nsafe top ${pr.getBoundingClientRect().top} bot ${innerHeight-pr.getBoundingClientRect().bottom}\napp ${Math.round(a.height)} css ${getComputedStyle(document.documentElement).getPropertyValue('--apph')} timer ${t?Math.round(t.getBoundingClientRect().bottom):'-'}\nstandalone ${!!navigator.standalone}`};

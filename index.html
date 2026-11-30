@@ -148,6 +148,38 @@ ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;hei
 
 /* 운동 기록 */
 #logm .sheet{width:min(680px,100%)}
+.lnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.lnav>button{width:40px;height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1}
+.lnav>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.lnav>div b{font-size:16px}
+.lcur{font-size:11.5px;color:var(--grass2);font-weight:700}
+.ltoday{border:0;background:none;color:var(--clayt);font-weight:700;font-size:12px;padding:2px 6px}
+.lcal{margin:12px 0 6px}
+.lwd,.lgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.lwd i{font-style:normal;text-align:center;font-size:11.5px;color:var(--mute);font-weight:700;padding-bottom:2px}
+.lwd i:nth-child(6){color:#3d7bd9}.lwd i:nth-child(7){color:#d9503d}
+.lc{position:relative;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:56px;padding:17px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12.5px}
+.lc span{position:absolute;top:3px;left:5px;font-size:11.5px;line-height:1}
+.lc.sat span{color:#3d7bd9}.lc.sun span{color:#d9503d}
+.lcal.week .lc{min-height:84px;padding-top:20px}.lcal.week .lc span{font-size:13.5px;top:5px;left:7px}
+.lc span{font-weight:700}.lc .lico{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1px;font-size:14px;line-height:1.2;font-weight:400}@media(min-width:560px){.lc .lico{font-size:18px}}.lcal.week .lc .lico{font-size:17px;gap:2px 1px}@media(min-width:560px){.lcal.week .lc .lico{font-size:26px}}
+.lc em{font-style:normal;font-size:10px;color:var(--mute);font-weight:700}
+.lc.on{background:var(--tint);border-color:color-mix(in srgb,var(--grass) 45%,var(--line))}
+.lc.td{border:2.5px solid var(--clay)}
+.lc.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--grass2)}
+.lc.fu{opacity:.45}.lc.emp{border:0;background:none}
+.lyear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.lyear{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lmon{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 6px 7px;text-align:left}
+.lmon.cur{border-color:var(--clay)}
+.lmh{min-height:17px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.lmh b{font-size:13px}.lmh small{font-size:10.5px;color:var(--grass2);font-weight:700}
+.lmg{display:grid;grid-template-columns:repeat(7,1fr);gap:1.5px}
+.lmg i{aspect-ratio:1;border-radius:2px;background:var(--soft)}
+.lmg i:empty:not([class]){background:none}
+.lmg i.l1{background:color-mix(in srgb,var(--grass) 45%,var(--soft))}.lmg i.l2{background:color-mix(in srgb,var(--grass) 75%,var(--soft))}.lmg i.l3{background:var(--grass2)}
+.lmg i.td{outline:1.5px solid var(--clay)}
+.lhint{font-size:11.5px;color:var(--mute);text-align:center;margin:8px 0 0}
+.lempty.sm{padding:12px 0}
+
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lper{display:flex;gap:4px;margin:10px 0}
 .lper button{flex:1;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:36px;font-weight:700;font-size:13.5px}
@@ -343,7 +375,7 @@ body:not(.v-home) .home{display:none}
 <div id="empty"></div>
 </div>
 <div class="modal" id="logm" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logT">
- <div class="lhead"><h3 id="logT">운동 기록</h3></div><p class="sub">운동을 끝까지 마치면 자동 기록 · 이 기기 브라우저에 저장</p>
+ <div class="lhead"><h3 id="logT">운동 기록</h3></div><p class="sub">운동을 끝까지 마치면 자동으로 기록 · 날짜를 누르면 그날 내역</p>
  <div id="logbody"></div>
  <div class="lfoot"><button class="sbtn" id="logexp">기록 내보내기</button><button class="sclose" id="logclose">닫기</button></div>
 </div></div>
@@ -902,32 +934,52 @@ function hideUI(){const v=$('vchips');if(v)v.innerHTML=SP.map(s=>`<button data-u
 const DAY=d=>new Date(d).toLocaleDateString('sv');
 let LOG=store.get('hc-log',null);
 if(!LOG){LOG=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^hc-done-\d{4}-\d\d-\d\d$/.test(k)){const d=k.slice(8);(store.get(k,[])||[]).forEach((id,j)=>{if(X[id]){const s=SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(id))),c=s&&s.cats.find(y=>!y.com&&y.ex.includes(id));LOG.push({d,t:new Date(d+'T12:00').getTime()+j,id,s:s&&s.id,c:c&&c.id,old:1})}})}}}catch(e){}LOG.sort((a,b)=>a.t-b.t);store.set('hc-log',LOG)}
-let lper='week';
+let lper='week',lref=DAY(Date.now()),lsel=null;
 function logAdd(){const sec=T.st0?Math.round((Date.now()-T.st0)/1000):0,est=estimate(ex);
  LOG.push({d:DAY(Date.now()),t:Date.now(),id:ex._id||cat.ex[st.i],s:st.s,c:st.c,sets:ex.sets,n:ex.sec||ex.reps,u:ex.sec?'s':'r',side:ex.side?1:0,m:Math.min(sec||est,est*3)});store.set('hc-log',LOG);syncAdd(LOG[LOG.length-1])}
 function logName(e){let s=SP.find(x=>x.id===e.s),c=s&&s.cats&&s.cats.find(x=>x.id===e.c);if(!s){s=SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(e.id)));c=s&&s.cats.find(y=>!y.com&&y.ex.includes(e.id))}return[s&&s.name,c&&c.name].filter(Boolean).join(' · ')}
 function logMin(es){return Math.round(es.reduce((a,e)=>a+(e.m||estimate(exOf(e.id))),0)/60)}
-function renderLog(){const now=new Date(),td=DAY(now);
- const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));const from=lper==='week'?DAY(mon):lper==='month'?td.slice(0,8)+'01':'0000';
- const es=LOG.filter(e=>e.d>=from&&X[e.id]),days=[...new Set(es.map(e=>e.d))];
- const all=new Set(LOG.map(e=>e.d));let sk=0;const c=new Date(now);if(!all.has(td))c.setDate(c.getDate()-1);while(all.has(DAY(c))){sk++;c.setDate(c.getDate()-1)}
- const cnt={};LOG.forEach(e=>cnt[e.d]=(cnt[e.d]||0)+1);
- const W=15,start=new Date(mon);start.setDate(mon.getDate()-7*(W-1));let heat='';for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=DAY(d),n=cnt[k]||0;heat+=`<i class="${k>td?'fu':n>=6?'l3':n>=3?'l2':n?'l1':''}${k===td?' td':''}" title="${k} · ${n}개"></i>`}
- const bySp={};es.forEach(e=>{const n=(SP.find(x=>x.id===e.s)||{}).name||'기타';bySp[n]=(bySp[n]||0)+1});const spl=Object.entries(bySp).sort((a,b)=>b[1]-a[1]),mx=spl.length?spl[0][1]:1;
+function renderLog(){const now=new Date(),td=DAY(now),R=new Date(lref+'T12:00');
+ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+ let from,to,label,cur;
+ if(lper==='week'){const m=add(R,-((R.getDay()+6)%7));from=DAY(m);to=DAY(add(m,6));const a=new Date(from+'T12:00'),z=new Date(to+'T12:00');
+  label=`${a.getMonth()+1}/${a.getDate()} – ${z.getMonth()+1}/${z.getDate()}`;cur=td>=from&&td<=to}
+ else if(lper==='month'){from=`${lref.slice(0,7)}-01`;const z=new Date(R.getFullYear(),R.getMonth()+1,0);to=DAY(z.setHours(12));label=`${R.getFullYear()}년 ${R.getMonth()+1}월`;cur=td.slice(0,7)===lref.slice(0,7)}
+ else{from=`${R.getFullYear()}-01-01`;to=`${R.getFullYear()}-12-31`;label=`${R.getFullYear()}년`;cur=td.slice(0,4)===lref.slice(0,4)}
+ const es=LOG.filter(e=>e.d>=from&&e.d<=to&&X[e.id]),days=[...new Set(es.map(e=>e.d))];
+ const cnt={};LOG.forEach(e=>{if(X[e.id])cnt[e.d]=(cnt[e.d]||0)+1});
+ const all=new Set(Object.keys(cnt));let sk=0;const c=new Date(now);if(!all.has(td))c.setDate(c.getDate()-1);while(all.has(DAY(c))){sk++;c.setDate(c.getDate()-1)}
+ if(lper!=='year'&&(!lsel||lsel<from||lsel>to))lsel=cur&&td>=from&&td<=to?td:([...days].sort().pop()||null);
+ const EMO={baseball:'⚾',body:'🤸',diet:'🔥',park:'🌳',posture:'🧍',run:'🏃',running:'🏃',tennis:'🎾',soccer:'⚽',boxing:'🥊',shadow:'🥊',kids:'🧒',pilates:'🧘',gym:'🏋️'};
+ const spOf=e=>(SP.find(x=>x.id===e.s)||SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(e.id)))||{}).id;
+ const dsp={};LOG.forEach(e=>{if(!X[e.id])return;const k=spOf(e);(dsp[e.d]=dsp[e.d]||{})[k]=((dsp[e.d]||{})[k]||0)+1});
+ const ico=(d,n)=>{if(!n)return'';const ks=Object.entries(dsp[d]||{}).sort((a,b)=>b[1]-a[1]).map(x=>EMO[x[0]]||'💪'),mx=lper==='week'?3:2;return`<b class="lico">${[...new Set(ks)].slice(0,mx).join('')}</b><em>${n}개</em>`};
+ const cell=d=>{const n=cnt[d]||0,x=new Date(d+'T12:00'),w=x.getDay();return`<button class="lc${n?' on':''}${d===td?' td':''}${d===lsel?' sel':''}${d>td?' fu':''}${w===6?' sat':w===0?' sun':''}" data-lday="${d}" aria-label="${x.getMonth()+1}월 ${x.getDate()}일${n?' 운동 '+n+'개':''}"><span>${x.getDate()}</span>${ico(d,n)}</button>`};
+ const WD='<div class="lwd">'+['월','화','수','목','금','토','일'].map(w=>`<i>${w}</i>`).join('')+'</div>';
+ let cal='';
+ if(lper==='week'){const m=new Date(from+'T12:00');cal=WD+'<div class="lgrid">'+[0,1,2,3,4,5,6].map(i=>cell(DAY(add(m,i)))).join('')+'</div>'}
+ else if(lper==='month'){const f=new Date(from+'T12:00'),lead=(f.getDay()+6)%7,n=new Date(to+'T12:00').getDate();let g='';for(let i=0;i<lead;i++)g+='<i class="lc emp"></i>';for(let i=1;i<=n;i++)g+=cell(`${lref.slice(0,7)}-${String(i).padStart(2,'0')}`);cal=WD+`<div class="lgrid">${g}</div>`}
+ else{const y=R.getFullYear();cal='<div class="lyear">'+Array.from({length:12},(_,mi)=>{const f=new Date(y,mi,1,12),lead=(f.getDay()+6)%7,n=new Date(y,mi+1,0).getDate(),mk=`${y}-${String(mi+1).padStart(2,'0')}`;let g='',dn=0;
+   for(let i=0;i<lead;i++)g+='<i></i>';for(let i=1;i<=n;i++){const d=`${mk}-${String(i).padStart(2,'0')}`,k=cnt[d]||0;if(k)dn++;g+=`<i class="${k>=6?'l3':k>=3?'l2':k?'l1':''}${d===td?' td':''}"></i>`}
+   return`<button class="lmon${td.slice(0,7)===mk?' cur':''}" data-lmon="${mk}-01"><div class="lmh"><b>${mi+1}월</b><small>${dn?dn+'일':''}</small></div><div class="lmg">${g}</div></button>`}).join('')+'</div><p class="lhint">월을 누르면 그 달의 기록으로 이동합니다</p>'}
+ const bySp={};es.forEach(e=>{const s=SP.find(x=>x.id===e.s)||SP.find(x=>x.cats&&x.cats.some(y=>!y.com&&y.ex.includes(e.id)));const n=(s||{}).name||'기타';bySp[n]=(bySp[n]||0)+1});const spl=Object.entries(bySp).sort((a,b)=>b[1]-a[1]),mx=spl.length?spl[0][1]:1;
  const byEx={};es.forEach(e=>{const k=X[e.id].name;(byEx[k]=byEx[k]||{n:0,e}).n++;if(e.s)byEx[k].e=e});const top=Object.values(byEx).sort((a,b)=>b.n-a.n).slice(0,5);
- const dl=[...days].sort().reverse().slice(0,lper==='all'?30:31);
  const dose=e=>e.sets?`${e.sets}세트 × ${e.n}${e.u==='s'?'초':'회'}${e.side?' (좌우)':''}`:'';
- const wd=d=>{const x=new Date(d+'T12:00');return`${x.getMonth()+1}/${x.getDate()} (${'일월화수목금토'[x.getDay()]})${d===td?' · 오늘':''}`};
- $('logbody').innerHTML=`<div class="lper">${[['week','이번 주'],['month','이번 달'],['all','전체']].map(([k,l])=>`<button data-lper="${k}" aria-pressed="${lper===k}">${l}</button>`).join('')}</div>
+ const wd=d=>{const x=new Date(d+'T12:00');return`${x.getMonth()+1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]})${d===td?' · 오늘':''}`};
+ let det='';if(lper!=='year'){if(lsel){const de=LOG.filter(e=>e.d===lsel&&X[e.id]).sort((a,b)=>b.t-a.t);det=`<div class="lday">${wd(lsel)}<small>${de.length?de.length+'개 · 약 '+logMin(de)+'분':''}</small></div>`+(de.length?de.map(e=>`<div class="lrow"><b>${X[e.id].name}</b><small>${[logName(e),dose(e)].filter(Boolean).join(' · ')}</small><button class="del" data-ldel="${e.t}" aria-label="기록 삭제">✕</button></div>`).join(''):'<p class="lempty sm">이 날은 운동 기록이 없어요</p>')}else det='<p class="lempty sm">이 기간에는 운동 기록이 없어요.<br>운동을 끝까지 마치면 자동으로 기록됩니다.</p>'}
+ $('logbody').innerHTML=`<div class="lper">${[['week','주간'],['month','월간'],['year','연간']].map(([k,l])=>`<button data-lper="${k}" aria-pressed="${lper===k}">${l}</button>`).join('')}</div>
+ <div class="lnav"><button data-lnav="-1" aria-label="이전">‹</button><div><b>${label}</b>${cur?`<small class="lcur">${{week:'이번 주',month:'이번 달',year:'올해'}[lper]}</small>`:`<button class="ltoday" data-lnav="0">오늘로</button>`}</div><button data-lnav="1" aria-label="다음">›</button></div>
  <div class="lstat"><div><b>${days.length}</b><small>운동한 날</small></div><div><b>${es.length}</b><small>완료 운동</small></div><div><b>${logMin(es)}</b><small>분 (약)</small></div><div><b>${sk}</b><small>연속 일수</small></div></div>
- <div class="lsec">최근 15주<small>진할수록 많이 · 주황 테두리 = 오늘</small></div><div class="lheat">${heat}</div>
- ${es.length?`<div class="lsec">종목별</div>${spl.map(([n,v])=>`<div class="lbar"><b>${n}</b><span><i style="width:${v/mx*100}%"></i></span><em>${v}개</em></div>`).join('')}
- <div class="lsec">자주 한 운동<small>누르면 바로 그 운동으로</small></div><div class="ltop">${top.map(o=>`<button data-lgo="${o.e.s||''}|${o.e.c||''}|${o.e.id}"><b>${X[o.id||o.e.id].name}</b><small>${o.n}회</small><span class="go">하기 ›</span></button>`).join('')}</div>
- <div class="lsec">날짜별 기록</div>${dl.map(d=>{const de=es.filter(e=>e.d===d).sort((a,b)=>b.t-a.t);return`<div class="lday">${wd(d)}<small>${de.length}개 · 약 ${logMin(de)}분</small></div>`+de.map(e=>`<div class="lrow"><b>${X[e.id].name}</b><small>${[logName(e),dose(e)].filter(Boolean).join(' · ')}</small><button class="del" data-ldel="${e.t}" aria-label="기록 삭제">✕</button></div>`).join('')}).join('')}`
- :`<p class="lempty">${lper==='week'?'이번 주':lper==='month'?'이번 달':''} 기록이 아직 없어요.<br>운동을 끝까지 마치면 자동으로 기록됩니다.</p>`}`}
-function openLog(){renderLog();$('logm').hidden=false;$('logm').querySelector('.sheet').scrollTop=0;$('logclose').focus({preventScroll:true})}
+ <div class="lcal ${lper}">${cal}</div>${det}
+ ${es.length?`<div class="lsec">종목별<small>${label}</small></div>${spl.map(([n,v])=>`<div class="lbar"><b>${n}</b><span><i style="width:${v/mx*100}%"></i></span><em>${v}개</em></div>`).join('')}
+ <div class="lsec">자주 한 운동<small>누르면 바로 그 운동으로</small></div><div class="ltop">${top.map(o=>`<button data-lgo="${o.e.s||''}|${o.e.c||''}|${o.e.id}"><b>${X[o.e.id].name}</b><small>${o.n}회</small><span class="go">하기 ›</span></button>`).join('')}</div>`:''}`}
+
+function openLog(){lref=DAY(Date.now());lsel=null;renderLog();$('logm').hidden=false;$('logm').querySelector('.sheet').scrollTop=0;$('logclose').focus({preventScroll:true})}
 $('logm').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='logm'||(b&&b.id==='logclose')){$('logm').hidden=true;return}if(!b)return;
- if(b.dataset.lper){lper=b.dataset.lper;renderLog()}
+ if(b.dataset.lper){lper=b.dataset.lper;if(lper!=='year'&&lsel)lref=lsel;renderLog()}
+ else if(b.dataset.lnav){const k=+b.dataset.lnav,x=new Date(lref+'T12:00');if(!k){lref=DAY(Date.now());lsel=null}else if(lper==='week')x.setDate(x.getDate()+7*k);else if(lper==='month'){x.setDate(1);x.setMonth(x.getMonth()+k)}else x.setFullYear(x.getFullYear()+k);if(k)lref=DAY(x);renderLog()}
+ else if(b.dataset.lday){lsel=b.dataset.lday;renderLog();const d=$('logm').querySelector('.lday');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ else if(b.dataset.lmon){lper='month';lref=b.dataset.lmon;lsel=null;renderLog()}
  else if(b.dataset.ldel){if(b.classList.contains('arm')){LOG=LOG.filter(x=>String(x.t)!==b.dataset.ldel);store.set('hc-log',LOG);syncDel(b.dataset.ldel);renderLog()}else{document.querySelectorAll('#logm .del.arm').forEach(x=>{x.classList.remove('arm');x.textContent='✕'});b.classList.add('arm');b.textContent='삭제'}}
  else if(b.dataset.lgo){const[s_,c_,id]=b.dataset.lgo.split('|');let S=SP.find(x=>x.id===s_&&x.cats),C=S&&S.cats.find(x=>x.id===c_&&x.ex.includes(id));if(!C){for(const x of SP){if(!x.cats)continue;const y=x.cats.find(z=>z.ex.includes(id));if(y){S=x;C=y;break}}}if(!C)return;$('logm').hidden=true;st.i=C.ex.indexOf(id);choose(S.id,C.id);setView('work')}
  else if(b.id==='logexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'}));a.download=`홈트기록_${DAY(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});

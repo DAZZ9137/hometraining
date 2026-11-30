@@ -289,8 +289,8 @@ body:not(.v-home) .home{display:none}
 @media(min-width:700px){.htile .htx b{font-size:15px}}
 /* 한 화면 모드: 세로 560px 이상 모든 기기 (아이폰 세로·폴드·태블릿) */
 @media (min-height:560px){
- body{height:100vh;height:100dvh;overflow:hidden}
- .app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ .app{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column}
  .main{flex:1 1 auto;min-height:0;grid-template-rows:minmax(150px,35%) minmax(0,1fr)}
  .stage{height:auto;min-height:0}
  .info{min-height:0}
@@ -300,8 +300,9 @@ body:not(.v-home) .home{display:none}
 @media (min-height:560px) and (max-height:740px) and (max-width:699px){.main{grid-template-rows:minmax(130px,29%) minmax(0,1fr)}}
 /* 폰 가로 모드: 그림 왼쪽, 설명·타이머 오른쪽 */
 @media (max-height:559px) and (orientation:landscape){
+ .sports{position:sticky;top:0;z-index:20}
  .main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
- .stage{position:sticky;top:8px;height:calc(100vh - 16px - env(safe-area-inset-top));max-height:360px}
+ .stage{position:sticky;top:76px;height:calc(100vh - 84px - env(safe-area-inset-top));max-height:360px}
 }
 @media (min-height:560px) and (min-width:700px) and (min-aspect-ratio:4/5){
  .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px}
@@ -925,7 +926,7 @@ $('logm').addEventListener('click',e=>{const b=e.target.closest('button');if(e.t
  else if(b.id==='logexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'}));a.download=`홈트기록_${DAY(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('logm').hidden)$('logm').hidden=true});
 
-function openSet(){syncUI();segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setclose').focus()}
+function openSet(){syncUI();segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setm').querySelector('.sheet').scrollTop=0;$('setclose').focus({preventScroll:true})}
 function closeSet(){$('setm').hidden=true}
 $('setm').addEventListener('click',e=>{if(e.target.id==='setm')closeSet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)closeSet()});
@@ -1043,6 +1044,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(syncVisible())fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오지 못했어요 (네트워크 확인)'));
 syncUI();
 
+
+/* 한 화면 모드: 문서·앱 컨테이너가 밀려 올라가지 않게 고정 */
+{const one=matchMedia('(min-height:560px)'),app=document.querySelector('.app');
+ const fix=()=>{if(!one.matches)return;if(scrollY||scrollX)scrollTo(0,0);if(app.scrollTop||app.scrollLeft){app.scrollTop=0;app.scrollLeft=0}};
+ addEventListener('scroll',fix,{passive:true});app.addEventListener('scroll',fix,{passive:true});
+ if(visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fix,50));addEventListener('orientationchange',()=>setTimeout(fix,300))}
 }
 </script>
 </body></html>

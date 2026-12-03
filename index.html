@@ -392,7 +392,7 @@ body:not(.v-home) .home{display:none}
  <div class="srow"><span>화면 테마</span><div class="seg" data-key="theme"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
  <div class="srow"><span>종목 순서<small>드래그로 순서 변경</small></span><button class="sbtn" id="ordgo">순서 편집하기</button></div>
  <div class="srow col"><span>메인에 표시할 종목<small>누르면 표시 ↔ 숨김 전환</small></span><div class="vchips" id="vchips"></div></div>
- <div class="srow col" id="syncrow" hidden><span>Google 동기화<small>허용된 계정만 · 기록·설정을 내 모든 기기에서 이어서</small></span><div id="syncbox"></div></div>
+ <div class="srow col" id="syncrow"><span>Google 동기화<small>내 구글 드라이브의 앱 전용 폴더에 저장 · 기록·설정을 내 모든 기기에서 이어서</small></span><div id="syncbox"></div><input type="file" id="syFile" accept=".json,application/json" hidden></div>
  <div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
  <button class="sclose" id="setclose">닫기</button>
 </div></div>
@@ -1075,66 +1075,107 @@ choose(st.s,st.c);
 setView('home');
 wakeReq();
 requestAnimationFrame(frame);
-/* ===== Google 동기화 (허용 계정 전용, Firebase) ===== */
-const FB_CFG={apiKey:"AIzaSyDUmME1UcrCuDNFyt9UFErm97iqXhm1U5M",authDomain:"hometraining-751db.firebaseapp.com",projectId:"hometraining-751db",storageBucket:"hometraining-751db.firebasestorage.app",messagingSenderId:"757586421768",appId:"1:757586421768:web:ba4f21bfdbc75cf7f489bd"};
-const FB_V='10.12.2',ADMIN='lonelyms9137@gmail.com',FIRST_ALLOW=['lovingj2@gmail.com'],PREF_KEYS=['hc-cfg','hc-dose','hc-order','hc-hidden'];
-const SY={fb:null,user:null,st:'off',msg:'',last:store.get('hc-sync-last',0),allow:null,busy:false,pt:null};
-if(location.hash==='#sync'){store.set('hc-sync-on',1);history.replaceState(null,'',location.pathname+location.search)}
-const syncVisible=()=>!!store.get('hc-sync-on',0)||!!SY.user;
-async function fbLoad(){if(SY.fb)return SY.fb;const b=`https://www.gstatic.com/firebasejs/${FB_V}/`;
- const [A,U,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
- const app=A.initializeApp(FB_CFG),auth=U.getAuth(app),db=F.getFirestore(app);SY.fb={U,F,auth,db};
- U.onAuthStateChanged(auth,u=>{SY.user=u;if(u)syncNow();else{if(SY.st!=='deny')SY.st='off';SY.allow=null;syncUI()}});return SY.fb}
-function syncSet(st,msg){SY.st=st;SY.msg=msg||'';syncUI()}
-async function syncLogin(){try{syncSet('busy','로그인 중…');const{U,auth}=await fbLoad();const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  try{await U.signInWithPopup(auth,p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))await U.signInWithRedirect(auth,p);else throw e}}
- catch(e){syncSet('err',/popup-closed|cancelled/.test(e.code||'')?'로그인을 취소했어요':'로그인 실패: '+(e.code||e.message))}}
-async function syncLogout(){try{const{U,auth}=await fbLoad();await U.signOut(auth)}catch(e){}SY.user=null;syncSet('off')}
-const sref=(...p)=>{const{F,db}=SY.fb;return F.doc(db,'users',SY.user.uid,...p)};
-async function syncNow(){if(!SY.user||SY.busy)return;SY.busy=true;syncSet('busy','동기화 중…');const{F,db}=SY.fb,uid=SY.user.uid;
- try{
-  // 1) 관리자: 허용 목록 준비
-  if(SY.user.email===ADMIN){const ar=F.doc(db,'config','allow'),as=await F.getDoc(ar);if(!as.exists())await F.setDoc(ar,{emails:FIRST_ALLOW});SY.allow=(as.exists()?as.data().emails:FIRST_ALLOW)||[]}
-  // 2) 운동 기록 합치기 (t 기준, 삭제는 del 표시)
-  const qs=await F.getDocs(F.collection(db,'users',uid,'log')),rem={},dead=new Set(store.get('hc-log-del',[]));
-  qs.forEach(d=>{const v=d.data();if(v.del)dead.add(String(v.t));else rem[String(v.t)]=v});
-  const loc={};LOG.forEach(e=>loc[String(e.t)]=e);
-  const up=Object.values(loc).filter(e=>!rem[String(e.t)]&&!dead.has(String(e.t))),tomb=[...dead].filter(t=>rem[t]);
-  const merged={...rem,...loc};dead.forEach(t=>delete merged[t]);
-  LOG=Object.values(merged).sort((a,b)=>a.t-b.t);store.set('hc-log',LOG);
-  for(let i=0;i<up.length+tomb.length;i+=400){const wb=F.writeBatch(db);
-   up.slice(i,i+400).forEach(e=>wb.set(sref('log',String(e.t)),clean(e)));
-   tomb.slice(Math.max(0,i-up.length),Math.max(0,i+400-up.length)).forEach(t=>wb.set(sref('log',t),{t:+t,del:true}));await wb.commit()}
-  store.set('hc-log-del',[]);
-  const td=DAY(Date.now()),tdIds=LOG.filter(e=>e.d===td).map(e=>e.id);let ch=false;tdIds.forEach(id=>{if(!done.includes(id)){done.push(id);ch=true}});if(ch){store.set(today,done);renderStrip()}
-  // 3) 설정·조절값·종목 순서 (최근 변경 우선)
-  const pr=await F.getDoc(sref('data','prefs')),lts=store.get('hc-prefs-ts',0);let reload=false;
-  if(pr.exists()&&(pr.data().ts||0)>lts){const r=pr.data();PREF_KEYS.forEach(k=>{if(r[k]!==undefined&&JSON.stringify(r[k])!==localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify(r[k]));reload=true}});localStorage.setItem('hc-prefs-ts',JSON.stringify(r.ts))}
-  else if(!pr.exists()||lts>(pr.data().ts||0))await pushPrefs();
-  SY.last=Date.now();store.set('hc-sync-last',SY.last);syncSet('on');if(!$('logm').hidden)renderLog();
-  if(reload&&!(T&&T.i>=0&&!T.done)){sessionStorage.setItem('hc-synced',1);location.reload()}
- }catch(e){if((e.code||'').includes('permission-denied')){syncSet('deny','이 계정은 동기화 권한이 없어요. 기록은 이 기기에만 저장됩니다.');try{await SY.fb.U.signOut(SY.fb.auth)}catch(_){}}else syncSet('err','동기화 실패: '+(e.code||e.message))}
- finally{SY.busy=false}}
+/* ===== Google 드라이브 동기화: 각자 본인 구글 드라이브의 '앱 전용 폴더'에 저장 (별도 서버·DB 없음) ===== */
+const G_CLIENT='757586421768-q0g358jg5lv0mntn8oga8b3d10d2mrji.apps.googleusercontent.com',G_SCOPE='https://www.googleapis.com/auth/drive.appdata openid email';
+const G_DRV='https://www.googleapis.com/drive/v3/files',G_UP='https://www.googleapis.com/upload/drive/v3/files',G_FILE='hometraining-sync.json';
+const PREF_KEYS=['hc-cfg','hc-dose','hc-order','hc-hidden'];
+const SY={tok:null,exp:0,tc:null,gl:null,cb:null,eb:null,mail:store.get('hc-drive-mail',''),st:'off',msg:'',note:'',last:store.get('hc-sync-last',0),busy:false,rerun:false,pt:null,gest:false};
+const syncOn=()=>!!store.get('hc-drive-on',0);
 const clean=o=>JSON.parse(JSON.stringify(o));
-async function pushPrefs(){if(!SY.user)return;const o={ts:store.get('hc-prefs-ts',Date.now())};PREF_KEYS.forEach(k=>{const v=store.get(k,null);if(v!==null)o[k]=v});await SY.fb.F.setDoc(sref('data','prefs'),clean(o))}
-window.__hcStore=k=>{if(PREF_KEYS.includes(k)){localStorage.setItem('hc-prefs-ts',JSON.stringify(Date.now()));if(SY.user){clearTimeout(SY.pt);SY.pt=setTimeout(()=>pushPrefs().catch(()=>{}),1500)}}};
-function syncAdd(e){if(SY.user&&SY.st==='on')SY.fb.F.setDoc(sref('log',String(e.t)),clean(e)).catch(()=>{})}
-function syncDel(t){if(SY.user&&SY.st==='on')SY.fb.F.setDoc(sref('log',String(t)),{t:+t,del:true}).catch(()=>{});else if(syncVisible()){const d=store.get('hc-log-del',[]);d.push(String(t));store.set('hc-log-del',d)}}
-async function allowSave(list){const{F,db}=SY.fb;await F.setDoc(F.doc(db,'config','allow'),{emails:list});SY.allow=list;syncUI()}
-function syncUI(){const box=$('syncbox');if(!box)return;const row=$('syncrow');row.hidden=!syncVisible();if(row.hidden)return;
- const u=SY.user,tm=SY.last?new Date(SY.last).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
- const stTxt={off:'로그인하면 기록·설정이 내 모든 기기에서 이어집니다',busy:SY.msg,on:`동기화됨 · ${tm}`,err:SY.msg,deny:SY.msg}[SY.st];
- box.innerHTML=`<div class="syst ${SY.st}">${u&&SY.st!=='deny'?`<b>${u.email}</b><br>`:''}${stTxt}</div><div class="sybtn">${u?`<button class="sbtn" id="syNow">지금 동기화</button><button class="sbtn" id="syOut">로그아웃</button>`:`<button class="sbtn pri" id="syIn">Google 로그인</button>`}</div>
- ${u&&u.email===ADMIN&&SY.allow?`<div class="syal"><small>허용 계정 (관리자 전용)</small>${SY.allow.map(m=>`<span class="chip">${m}<button data-unallow="${m}" aria-label="${m} 제외">✕</button></span>`).join('')}<form id="syAdd"><input type="email" id="syMail" placeholder="추가할 Gmail 주소" required><button class="sbtn">추가</button></form></div>`:''}`}
-document.addEventListener('click',async ev=>{const b=ev.target.closest('#syIn,#syOut,#syNow,[data-unallow]');if(!b)return;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gerr=(code,msg)=>Object.assign(new Error(msg||code),{code});
+const okEntry=e=>!!e&&typeof e==='object'&&Number.isFinite(+e.t)&&typeof e.d==='string';
+function gLoad(){return SY.gl||(SY.gl=new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();
+ const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>{SY.gl=null;no(gerr('net'))};document.head.appendChild(s)}))}
+/* 로그인 토큰(약 1시간 유효). interactive=true: 계정 선택창, false: 이미 동의한 계정으로 조용히 갱신 시도 */
+function gToken(interactive){if(G_CLIENT.startsWith('__'))return Promise.reject(gerr('config'));
+ if(SY.tok&&Date.now()<SY.exp-60000)return Promise.resolve(SY.tok);
+ return gLoad().then(()=>new Promise((ok,no)=>{
+  if(!SY.tc)SY.tc=google.accounts.oauth2.initTokenClient({client_id:G_CLIENT,scope:G_SCOPE,callback:r=>SY.cb&&SY.cb(r),error_callback:e=>SY.eb&&SY.eb(e)});
+  SY.cb=r=>{if(r.error)return no(gerr(r.error));
+   if(!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.appdata'))return no(gerr('scope'));
+   SY.tok=r.access_token;SY.exp=Date.now()+(+r.expires_in||3600)*1000;ok(SY.tok)};
+  SY.eb=e=>no(gerr((e&&e.type)||'popup_failed_to_open'));
+  const o={prompt:interactive?'select_account':''};if(!interactive&&SY.mail)o.login_hint=SY.mail;
+  SY.tc.requestAccessToken(o)}))}
+async function gApi(url,opt,retry){const t=await gToken(false);let r;
+ try{r=await fetch(url,{...opt,headers:{...(opt&&opt.headers),Authorization:'Bearer '+t}})}catch(e){throw gerr('net')}
+ if(r.status===401&&!retry){SY.tok=null;return gApi(url,opt,1)}
+ if(!r.ok)throw gerr(String(r.status));return r}
+async function gList(){const r=await gApi(`${G_DRV}?spaces=appDataFolder&q=${encodeURIComponent(`name='${G_FILE}' and trashed=false`)}&fields=files(id,modifiedTime,createdTime)&orderBy=createdTime&pageSize=20`);return(await r.json()).files||[]}
+async function gRead(id){const r=await gApi(`${G_DRV}/${id}?alt=media`);try{return await r.json()}catch(e){return{}}}
+async function gWrite(id,data){const body=JSON.stringify(data);
+ if(id)return gApi(`${G_UP}/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+ const b='hcb'+Date.now();
+ return gApi(`${G_UP}?uploadType=multipart`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:G_FILE,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})}
+/* 기록 합치기: 합집합 + 삭제 표시(del)는 모든 기기에 전파 */
+function syncMerge(R,L,D){const dead=new Set([...(R.del||[]),...D].map(String)),m={};
+ (R.log||[]).forEach(e=>{m[String(e.t)]=e});L.forEach(e=>{m[String(e.t)]=e});dead.forEach(t=>delete m[t]);
+ return{log:Object.values(m).sort((a,b)=>a.t-b.t),del:[...dead].sort()}}
+const sigOf=o=>JSON.stringify({log:[...(o.log||[])].sort((a,b)=>a.t-b.t),del:[...(o.del||[])].map(String).sort(),prefs:o.prefs||null});
+function syncSet(st,msg){SY.st=st;SY.msg=msg||'';syncUI()}
+const NEED=/^(popup_failed_to_open|popup_closed|access_denied|scope|interaction_required|immediate_failed|user_logged_out|popup)$/;
+const ERRTXT={net:'네트워크를 확인해 주세요',config:'출시 설정 전입니다 (Google 클라이언트 ID 필요)','403':'드라이브 권한/설정을 확인해 주세요 (403)'};
+async function syncNow(){if(!syncOn())return;if(SY.busy){SY.rerun=true;return}
+ SY.busy=true;syncSet('busy','동기화 중…');
+ try{
+  for(let n=0;n<3;n++){
+   const files=await gList(),pri=files[0]||null;let R={log:[],del:[],prefs:null};
+   if(pri){R=Object.assign(R,await gRead(pri.id));
+    for(const f of files.slice(1)){const X=await gRead(f.id),m=syncMerge(R,X.log||[],X.del||[]);R.log=m.log;R.del=m.del;if(X.prefs&&(!R.prefs||(X.prefs.ts||0)>(R.prefs.ts||0)))R.prefs=X.prefs}}
+   const mg=syncMerge(R,LOG,store.get('hc-log-del',[])),rp=R.prefs,lts=store.get('hc-prefs-ts',0);let prefs=rp,reload=false;
+   if(rp&&(rp.ts||0)>lts){PREF_KEYS.forEach(k=>{if(rp[k]!==undefined&&JSON.stringify(rp[k])!==localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify(rp[k]));reload=true}});localStorage.setItem('hc-prefs-ts',JSON.stringify(rp.ts))}
+   else if(!rp||lts>(rp.ts||0)){const o={ts:lts||Date.now()};let any=0;PREF_KEYS.forEach(k=>{const v=store.get(k,null);if(v!==null){o[k]=v;any=1}});if(any)prefs=o}
+   const out={v:1,log:mg.log,del:mg.del,prefs};
+   if(!pri||files.length>1||sigOf(out)!==sigOf(R)){
+    if(pri&&n<2){const cur=await(await gApi(`${G_DRV}/${pri.id}?fields=modifiedTime`)).json();if(cur.modifiedTime!==pri.modifiedTime)continue}
+    await gWrite(pri&&pri.id,out);
+    for(const f of files.slice(1))await gApi(`${G_DRV}/${f.id}`,{method:'DELETE'}).catch(()=>{})}
+   LOG=mg.log;store.set('hc-log',LOG);store.set('hc-log-del',[]);
+   SY.last=Date.now();store.set('hc-sync-last',SY.last);syncSet('on');if(!$('logm').hidden)renderLog();
+   if(reload&&!(T&&T.i>=0&&!T.done))location.reload();
+   break}
+ }catch(e){const c=String(e.code||e.message);syncSet(NEED.test(c)?'need':'err',ERRTXT[c]||'동기화 실패: '+c)}
+ finally{SY.busy=false;if(SY.rerun){SY.rerun=false;setTimeout(syncNow,300)}}}
+const syncSoon=()=>{if(!syncOn()||SY.st==='need')return;clearTimeout(SY.pt);SY.pt=setTimeout(syncNow,2000)};
+async function syncLogin(){const rec=syncOn()&&!!SY.mail;
+ try{syncSet('busy','로그인 중…');
+  let t;try{t=await gToken(!rec)}catch(e){if(!rec||e.code==='net'||e.code==='config')throw e;t=await gToken(true)}
+  const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+t}})).json(),m=String(u.email||'').toLowerCase();
+  if(SY.mail&&m&&m!==SY.mail&&!confirm(`이전에 연결한 계정(${SY.mail})과 다른 계정(${m})입니다.\n이 기기의 기록이 새 계정의 드라이브에도 합쳐집니다. 계속할까요?`)){SY.tok=null;SY.exp=0;return syncSet(syncOn()?'need':'off')}
+  if(m){SY.mail=m;store.set('hc-drive-mail',m)}
+  store.set('hc-drive-on',1);await syncNow()}
+ catch(e){const c=String(e.code||e.message);syncSet(c==='config'||c==='net'?'err':'need',ERRTXT[c]||(NEED.test(c)?'로그인이 취소됐어요':'로그인 실패: '+c))}}
+function syncOffLocal(){const t=SY.tok;SY.tok=null;SY.exp=0;store.set('hc-drive-on',0);try{if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}}
+function syncLogout(){syncOffLocal();SY.note='';syncSet('off')}
+/* 드라이브에 저장된 내 기록 전부 삭제 (이 기기의 기록은 그대로 둠) */
+async function syncWipe(){try{syncSet('busy','삭제 중…');const fs=await gList();for(const f of fs)await gApi(`${G_DRV}/${f.id}`,{method:'DELETE'});
+  syncOffLocal();SY.note='드라이브의 기록을 삭제했어요. 이 기기의 기록은 그대로 남아 있어요.';syncSet('off')}
+ catch(e){const c=String(e.code||e.message);syncSet(NEED.test(c)?'need':'err',ERRTXT[c]||'삭제 실패: '+c)}}
+function syncExport(){const o={app:'hometraining',v:1,exported:new Date().toISOString(),log:LOG,prefs:{}};PREF_KEYS.forEach(k=>{const v=store.get(k,null);if(v!==null)o.prefs[k]=v});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='hometraining-backup-'+DAY(Date.now())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function syncImport(file){try{const j=JSON.parse(await file.text()),inc=(Array.isArray(j)?j:j.log||[]).filter(okEntry);if(!inc.length)throw 0;
+  const have=new Set(LOG.map(x=>String(x.t)));let add=0;inc.forEach(e=>{if(!have.has(String(e.t))){LOG.push(clean(e));add++}});
+  LOG.sort((a,b)=>a.t-b.t);store.set('hc-log',LOG);SY.note=`${add}건을 가져왔어요 (중복 ${inc.length-add}건 제외)`;if(!$('logm').hidden)renderLog();syncSoon()}
+ catch(e){SY.note='가져오기 실패: 백업 파일이 올바르지 않아요'}syncUI()}
+window.__hcStore=k=>{if(PREF_KEYS.includes(k)){localStorage.setItem('hc-prefs-ts',JSON.stringify(Date.now()));syncSoon()}};
+function syncAdd(e){syncSoon()}
+function syncDel(t){const d=store.get('hc-log-del',[]);d.push(String(t));store.set('hc-log-del',d);syncSoon()}
+function syncUI(){const box=$('syncbox');if(!box)return;const on=syncOn(),need=SY.st==='need',
+ tm=SY.last?new Date(SY.last).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'',
+ txt={off:SY.msg||'로그인하면 기록·설정이 내 모든 기기에서 이어져요',busy:SY.msg,on:`동기화됨 · ${tm}`,need:'연결이 끊겼어요. 다시 연결해 주세요',err:SY.msg}[SY.st]||'';
+ box.innerHTML=`<div class="syst ${SY.st}">${on&&SY.mail?`<b>${esc(SY.mail)}</b><br>`:''}${esc(txt)}${SY.note?`<br>${esc(SY.note)}`:''}</div>
+<div class="sybtn">${on?(need?'<button class="sbtn pri" id="syIn">다시 연결</button>':'<button class="sbtn" id="syNow">지금 동기화</button>')+'<button class="sbtn" id="syOut">로그아웃</button>':'<button class="sbtn pri" id="syIn">Google 로그인</button>'}</div>
+<div class="sybtn"><button class="sbtn" id="syExp">기록 내보내기</button><button class="sbtn" id="syImp">기록 가져오기</button>${on?'<button class="sbtn warn" id="syDel">드라이브 기록 삭제</button>':''}</div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#syIn,#syOut,#syNow,#syExp,#syImp,#syDel');if(!b)return;
  if(b.id==='syIn')syncLogin();else if(b.id==='syOut')syncLogout();else if(b.id==='syNow')syncNow();
- else if(b.dataset.unallow){if(b.dataset.arm){try{await allowSave(SY.allow.filter(x=>x!==b.dataset.unallow))}catch(e){syncSet('err','저장 실패')}}else{b.dataset.arm=1;b.textContent='제외?'}}});
-document.addEventListener('submit',async ev=>{if(ev.target.id!=='syAdd')return;ev.preventDefault();const m=$('syMail').value.trim().toLowerCase();if(!m||SY.allow.includes(m))return;try{await allowSave([...SY.allow,m])}catch(e){syncSet('err','저장 실패')}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.user&&Date.now()-SY.last>60000)syncNow()});
-if(syncVisible())fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오지 못했어요 (네트워크 확인)'));
-syncUI();
-/* 설정 제목 '설정'을 5번 연속 누르면 Google 동기화 항목 표시/숨김 (홈 화면 앱은 #sync 주소를 쓸 수 없어서) */
-{let n=0,t=0;$('setT').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;const on=!store.get('hc-sync-on',0);store.set('hc-sync-on',on?1:0);if(on)fbLoad().catch(()=>syncSet('err','동기화 모듈을 불러오지 못했어요'));syncUI();const r=$('syncrow');if(on&&r)r.scrollIntoView({block:'nearest',behavior:'smooth'})}})}
+ else if(b.id==='syExp')syncExport();else if(b.id==='syImp')$('syFile').click();
+ else if(b.id==='syDel'){if(b.dataset.arm)syncWipe();else{b.dataset.arm=1;b.textContent='한 번 더 누르면 삭제'}}});
+document.addEventListener('change',ev=>{if(ev.target.id!=='syFile')return;const f=ev.target.files[0];ev.target.value='';if(f)syncImport(f)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&syncOn()&&SY.st!=='need'&&Date.now()-SY.last>60000)syncNow()});
+/* 연결이 끊긴 상태면 첫 터치 때 한 번만 조용히 재연결 시도 (운동 진행 중에는 건드리지 않음) */
+document.addEventListener('pointerup',()=>{if(SY.st==='need'&&!SY.gest&&syncOn()&&!(T&&T.i>=0&&!T.done)){SY.gest=true;gToken(false).then(()=>syncNow()).catch(()=>{})}},{passive:true});
+if(syncOn()){syncSet('busy','연결 중…');syncNow()}else syncUI();
 
 
 /* 앱 높이: 실제 보이는 높이로 맞춤 (iOS 26 고정 레이아웃 하단 빈 공간 회피). iOS 홈 화면 앱은 화면 전체 높이 사용 */

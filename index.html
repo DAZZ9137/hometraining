@@ -270,6 +270,7 @@ body:not(.v-home) .home{display:none}
 .hx{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);background:#5a6a61;color:#fff;font-size:13px;line-height:1;padding:0}
 .hbtns{display:flex;gap:6px}
 .hhead .on{background:var(--clay);border-color:var(--clay);color:#fff}
+.ver{margin:-6px 0 10px;font-size:11px;line-height:1.3;min-height:14px}.ver .vtx{opacity:.45;letter-spacing:.2px}.ver button{font-size:11px;font-weight:700;border:1px solid var(--clay);color:var(--clay);background:transparent;border-radius:999px;padding:3px 10px;min-height:0}
 .hhint{margin:-4px 0 10px;font-size:13px;color:var(--clayt);font-weight:700}
 .hgrip{position:absolute;left:4px;top:4px;z-index:2;padding:6px;touch-action:none;cursor:grab}
 .hgrip i{display:block;width:18px;height:11px;border-radius:2px;background:repeating-linear-gradient(to bottom,rgba(244,241,234,.8) 0 2.5px,transparent 2.5px 4.25px);opacity:.75}
@@ -664,6 +665,15 @@ SP.forEach(s=>{if(['baseball','body','diet'].includes(s.id))s.cats=[COM_PRE,...s
 const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
+/* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 날짜-순번). 메인 상단에 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
+const APP_VER='2026.12.03-2';
+const VER={st:'chk',latest:''};
+const verHtml=()=>VER.st==='new'?'<button id="verUp">새 버전이 있어요 · 눌러서 업데이트</button>':`<span class="vtx">v${APP_VER}${VER.st==='ok'?' · 최신':''}</span>`;
+const verUI=()=>{const e=document.getElementById('ver');if(e)e.innerHTML=verHtml()};
+async function verCheck(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER='([^']+)'/);if(!m)return;VER.latest=m[1];VER.st=m[1]===APP_VER?'ok':'new';verUI()}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('#verUp'))location.replace(location.pathname+'?v='+encodeURIComponent(VER.latest))});
+let verT=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-verT>300000){verT=Date.now();verCheck()}});
+setTimeout(()=>{verT=Date.now();verCheck()},1200);
 const today='hc-done-'+new Date().toLocaleDateString('sv');
 let done=store.get(today,[]);
 /* 화면 테마: 자동(기기 설정) → 라이트 → 다크 */
@@ -1046,7 +1056,7 @@ function renderHome(){const act=SP.filter(s=>s.cats&&vis(s)),soon=SP.filter(s=>!
   const RZ=store.get('hc-resume',null),fresh=RZ&&RZ.s===st.s&&RZ.c===st.c&&Date.now()-RZ.ts<12*3600e3,allDone=RC&&RC.ex.every(x=>done.includes(x));
   if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
- $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="logbtnH">📊 기록</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
+ $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="logbtnH">📊 기록</button><button id="setbtnH">⚙ 설정</button></span></div><div class="ver" id="ver">${verHtml()}</div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
  <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s.cats.length}분류</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
  ${soon.length?`<p class="hsoon">준비 중: ${soon.map(s=>s.name).join(' · ')}</p>`:''}
  <div class="hsec"><h3>${S.name}</h3><span>${S.cats.length}개 분류 · 운동 순서대로 · 누르면 바로 시작</span></div>

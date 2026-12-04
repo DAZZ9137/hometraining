@@ -92,12 +92,13 @@ button:disabled{opacity:.35;cursor:default}
 .info{display:flex;flex-direction:column;gap:8px}
 .en{color:var(--mute);font-size:13px}
 .info h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.12;font-weight:900;text-wrap:balance}
-.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.nm h2{flex:0 1 auto;min-width:0;white-space:nowrap}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin:0;flex:0 1 auto;min-width:0}
 .tags span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;color:var(--clayt);background:color-mix(in srgb,var(--clay) 13%,transparent)}
 .tags .g{color:var(--ink);background:var(--soft);border:1px solid var(--line)}
 .tags .bt{color:#fff;background:#c43c78}
 .why{margin:0 0 6px;font-size:15px}
-.dose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.dose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) auto;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
 .dose div{padding:5px 10px;border-left:1.5px solid var(--line)}.dose div:first-child{border-left:0}
 .dose small{display:block;font-size:12px;color:var(--mute)}
 .dose strong{font:700 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
@@ -119,7 +120,7 @@ ol{margin:0;padding:0;list-style:none;counter-reset:s}
 ol li{counter-increment:s;position:relative;padding:5px 0 5px 32px;border-top:1px solid var(--line);font-size:15px}
 ol li:first-child{border-top:0}
 ol li::before{content:counter(s);position:absolute;left:0;top:6px;width:23px;height:23px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/23px "Barlow Condensed",sans-serif;text-align:center}
-.tip{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.tip{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .tip b{color:var(--clayt);margin-right:6px}
 .note{font-size:12px;color:var(--mute);margin:8px 0 0}
 .timer{border-radius:14px;background:var(--ink);color:var(--bg);padding:9px 12px;flex:none}
@@ -338,9 +339,9 @@ body:not(.v-home) .home{display:none}
 @media (min-height:560px) and (max-height:740px) and (max-width:699px){.main{grid-template-rows:minmax(130px,29%) minmax(0,1fr)}}
 /* 폰 가로 모드: 그림 왼쪽, 설명·타이머 오른쪽 */
 @media (max-height:559px) and (orientation:landscape){
- .sports{position:sticky;top:0;z-index:20}
+ .sports{position:static}
  .main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
- .stage{position:sticky;top:76px;height:calc(100vh - 84px - env(safe-area-inset-top));max-height:360px}
+ .stage{position:sticky;top:8px;height:calc(100vh - 16px);max-height:none}
 }
 @media (min-height:560px) and (min-width:700px) and (min-aspect-ratio:4/5){
  .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px}
@@ -360,6 +361,27 @@ body:not(.v-home) .home{display:none}
  .dose strong{font-size:22px}
  ol li{font-size:14px}
 }
+
+/* v1.13 */
+.cats .sq{font-style:normal;flex:none;width:20px;height:20px;border-radius:5px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font:700 13px/20px "Barlow Condensed",sans-serif;text-align:center;color:var(--mute)}
+.cats button[aria-pressed=true] .sq{background:rgba(255,255,255,.28);box-shadow:none;color:#fff}
+.strip b{width:auto;min-width:22px;padding:0 7px;border-radius:11px;box-sizing:border-box}
+@media(max-width:699px),(max-height:559px){
+ .sports{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
+ .sports button{min-height:34px;font-size:14px;padding:0 14px}
+ .row2{padding:5px 12px}.cats button{min-height:34px;font-size:13.5px}
+ .strip{padding-top:2px;margin-bottom:6px}.strip button{min-height:36px;padding:4px 8px 5px}
+}
+@media(max-width:699px) and (min-height:560px){.main{grid-template-rows:minmax(110px,25%) minmax(0,1fr)}}
+@media(min-width:700px) and (min-height:560px){
+ .info h2{font-size:clamp(32px,3.6vw,44px)}
+ .tags span{font-size:16px;padding:3px 10px}
+ .why{font-size:20px}
+ ol li{font-size:20px;padding-left:40px}ol li::before{width:28px;height:28px;font-size:18px;line-height:28px}
+ .tip{font-size:19px}
+ .dose small{font-size:15px}.dose strong{font-size:36px}
+}
+@media(min-height:560px) and (min-width:700px) and (min-aspect-ratio:4/5){.main{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -666,7 +688,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 1.10 → 1.11 → 1.12 …, 큰 변화는 2.0). 메인 상단에 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.12';
+const APP_VER='1.13';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?'<button id="verUp">새 버전<br>업데이트</button>':`<span class="vtx">v${APP_VER}${VER.st==='ok'?'<br>최신':''}</span>`;
 const verUI=()=>{const e=document.getElementById('ver');if(e)e.innerHTML=verHtml()};
@@ -819,14 +841,14 @@ function renderTop(){
  const has=!!sp.cats;['main','row2','strip'].forEach(i=>$(i).style.display=has?'':'none');
  $('empty').innerHTML=has?'':`<div class="empty"><strong>${sp.name} 루틴 준비 중</strong>예정 구성: ${sp.soon}<br>운동 데이터만 추가하면 같은 화면으로 바로 사용할 수 있습니다.</div>`;
  if(!has){ex=null;return}
- $('cats').innerHTML=sp.cats.map(c=>`<button data-c="${c.id}" aria-pressed="${c===cat}"${c.com?' class="com" title="전 종목 공통"':''}>${c.name}<span>${c.ex.length}개 · 약 ${catMin([c])}분</span></button>`).join('');
+ $('cats').innerHTML=sp.cats.map((c,ci)=>`<button data-c="${c.id}" aria-pressed="${c===cat}"${c.com?' class="com" title="전 종목 공통"':''}><i class="sq">${ci+1}</i>${c.name}<span>${c.ex.length}개 · 약 ${catMin([c])}분</span></button>`).join('');
  const sc=$('cats').querySelector('[aria-pressed=true]');if(sc)sc.scrollIntoView({block:'nearest',inline:'nearest'});
  renderStrip()}
 function renderStrip(){
  const n=cat.ex.length,d=cat.ex.filter(id=>done.includes(id)).length;
  if($('meta'))$('meta').innerHTML=`<span>오늘 <b>${d}/${n}</b> 완료 · ${cat.name} · ${cat.sub}</span><span class="pbar"><i style="width:${d/n*100}%"></i></span>`;
  const common=Object.keys(EQ).filter(e=>cat.ex.every(id=>(X[id].eq||[]).includes(e)));
- $('strip').innerHTML=cat.ex.map((id,i)=>`<button data-i="${i}" aria-current="${i===st.i}"><b>${i+1}</b>${X[id].name}${X[id].part?`<span class="eq">${X[id].part}</span>`:''}${(()=>{const q=(X[id].eq||[]).filter(e=>!common.includes(e));return q.length?`<span class="eq">${q.map(e=>EQ[e]).join('·')}</span>`:''})()}${done.includes(id)?'<span class="ok" aria-label="완료">✓</span>':''}</button>`).join('');
+ $('strip').innerHTML=cat.ex.map((id,i)=>`<button data-i="${i}" aria-current="${i===st.i}"><b>${sp.cats.indexOf(cat)+1}-${i+1}</b>${X[id].name}${X[id].part?`<span class="eq">${X[id].part}</span>`:''}${(()=>{const q=(X[id].eq||[]).filter(e=>!common.includes(e));return q.length?`<span class="eq">${q.map(e=>EQ[e]).join('·')}</span>`:''})()}${done.includes(id)?'<span class="ok" aria-label="완료">✓</span>':''}</button>`).join('');
  const c=$('strip').querySelector('[aria-current=true]');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'})}
 function setEx(i){
  st.i=Math.max(0,Math.min(i,cat.ex.length-1));store.set('hc-last2',st);
@@ -836,10 +858,10 @@ function setEx(i){
  $('prev').disabled=!st.i;$('next').disabled=st.i>=cat.ex.length-1;
  $('keys').innerHTML=(ex.cap||[]).map((c,k)=>`<button data-k="${ex.ck?ex.ck[k]:k}" aria-pressed="false">${c}</button>`).join('')+`<button class="play" id="play">${paused?'▶ 재생':'❚❚ 멈춤'}</button>`;
  if(paused)pose(0,0);
- $('info').innerHTML=`<div><div class="en">${ex.en}</div><h2>${ex.name}</h2>
- <div class="tags">${ex.part?`<span class="g">${ex.part}</span>`:''}<span>${ex.target}</span>${ex.eq?`<span class="g">준비물 · ${eqTxt(ex)}</span>`:''}${ex.bt?`<span class="bt">밴드 강도 · ${ex.bt}</span>`:''}</div></div>
+ $('info').innerHTML=`<div><div class="en">${ex.en}</div><div class="nm"><h2>${ex.name}</h2>
+ <div class="tags">${ex.part?`<span class="g">${ex.part}</span>`:''}<span>${ex.target}</span>${ex.eq?`<span class="g">준비물 · ${eqTxt(ex)}</span>`:''}${ex.bt?`<span class="bt">밴드 강도 · ${ex.bt}</span>`:''}</div></div></div>
  <div class="dose" id="dose"></div>
- <div class="steps"><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip"><b>주의</b>${ex.tip}</div>
+ <div class="steps"><div class="tip"><b>주의</b>${ex.tip}</div><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>
  <div class="meta" id="meta"></div>
  <div class="timer"><div class="trow"><span class="tlabel" id="tl"></span>${ex.sec?'':'<span class="spd" title="반복 속도"><button id="spdDn" aria-label="속도 느리게">−</button><b class="sv"><i>속도</i><span id="spdV"></span></b><button id="spdUp" aria-label="속도 빠르게">+</button></span>'}<span class="dots" id="dots"></span></div>

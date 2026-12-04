@@ -666,7 +666,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 1.10 → 1.11 → 1.12 …, 큰 변화는 2.0). 메인 상단에 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.10';
+const APP_VER='1.12';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?'<button id="verUp">새 버전<br>업데이트</button>':`<span class="vtx">v${APP_VER}${VER.st==='ok'?'<br>최신':''}</span>`;
 const verUI=()=>{const e=document.getElementById('ver');if(e)e.innerHTML=verHtml()};
@@ -686,7 +686,7 @@ function applyTheme(){const r=document.documentElement;if(cfg.theme==='auto')r.r
 applyTheme();
 {const O=store.get('hc-order',null);if(Array.isArray(O))SP.sort((a,b)=>{const base=SP.map(s=>s.id),ix=id=>{const k=O.indexOf(id);return k>=0?k:50+base.indexOf(id)};return ix(a.id)-ix(b.id)})}
 let editing=false,drag=null,lp=null,HIDE=store.get('hc-hidden',[]);
-const vis=s=>!HIDE.includes(s.id);
+const vis=s=>!s.soon&&!HIDE.includes(s.id);  // 준비 중(soon) 종목은 모든 화면에서 숨김. 농구 등 루틴을 추가하면(soon 대신 cats 지정) 자동으로 나타남
 const HASLAST=!!store.get('hc-last2',null);
 let st=store.get('hc-last2',{s:'baseball',c:'stretch',i:0});
 let sp,cat,ex,t0=0,paused=false;/* 자세 그림은 항상 재생 상태로 시작 (기기의 '동작 줄이기' 설정과 무관) */
@@ -970,7 +970,7 @@ function say(t){if(!voiceOn||!VSUP)return;try{speechSynthesis.cancel();const u=n
 function voiceUI(){const b=$('voice');if(!b)return;b.textContent=!VSUP?'음성안내 미지원':voiceOn?'음성안내 켬':'음성안내 끔';b.setAttribute('aria-pressed',String(VSUP&&voiceOn));b.disabled=!VSUP;b.title='음성 안내 켜기/끄기'}
 /* 설정 창 */
 function segUI(){document.querySelectorAll('#setm .seg').forEach(s=>{const k=s.dataset.key,cur=k==='voice'||k==='wake'||k==='auto'?(cfg[k]?'1':'0'):String(cfg[k]);s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===cur)))})}
-function hideUI(){const v=$('vchips');if(v)v.innerHTML=SP.map(s=>`<button data-unhide="${s.id}" aria-pressed="${!HIDE.includes(s.id)}">${HIDE.includes(s.id)?'＋ ':'✓ '}${s.name}</button>`).join('')}
+function hideUI(){const v=$('vchips');if(v)v.innerHTML=SP.filter(s=>!s.soon).map(s=>`<button data-unhide="${s.id}" aria-pressed="${!HIDE.includes(s.id)}">${HIDE.includes(s.id)?'＋ ':'✓ '}${s.name}</button>`).join('')}
 /* ===== 운동 기록 ===== */
 const DAY=d=>new Date(d).toLocaleDateString('sv');
 let LOG=store.get('hc-log',null);
@@ -1058,7 +1058,6 @@ function renderHome(){const act=SP.filter(s=>s.cats&&vis(s)),soon=SP.filter(s=>!
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
  $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><div class="ver" id="ver">${verHtml()}</div><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="logbtnH">📊 기록</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
  <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s.cats.length}분류</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
- ${soon.length?`<p class="hsoon">준비 중: ${soon.map(s=>s.name).join(' · ')}</p>`:''}
  <div class="hsec"><h3>${S.name}</h3><span>${S.cats.length}개 분류 · 운동 순서대로 · 누르면 바로 시작</span></div>
  <div class="hgrid">${S.cats.map((c,ci)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
   return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${S.cats.length}</small></span><div><b>${c.name}</b><small>${c.com?'<i class="cm">공통</i> ':''}${c.ex.length}개 · 약 ${catMin([c])}분 · ${c.sub}</small></div></div>

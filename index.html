@@ -860,15 +860,15 @@ const inp=$('bkFile');inp&&inp.addEventListener('change',async()=>{const f=inp.f
  msg(`기록 ${add.length}개를 더했어요. 다시 불러오는 중…`);setTimeout(()=>location.reload(),900)})}
 /* 당겨서 새로고침: 짧게 = 기록 동기화(구글 연동), 길게 = 앱 전체 새로고침 */
 {const el=document.createElement('div');el.id='ptr';el.setAttribute('role','status');document.body.appendChild(el);
-const SHORT=80,LONG=260;let y0=0,x0=0,dy=0,on=false,busy=false;
+const DEAD=30,SHORT=140,LONG=300;let y0=0,x0=0,dy=0,on=false,busy=false;
 const busyWork=()=>typeof T!=='undefined'&&T&&T.i>=0&&!T.done;
 const scr=n=>{while(n&&n!==document.body&&n.nodeType===1){const o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+1)return n;n=n.parentElement}return null};
 const msg=(t,go)=>{el.textContent=t;el.classList.add('on');el.classList.toggle('go',!!go)};
 const hide=()=>{el.classList.remove('on','go');el.style.transform=''};
 addEventListener('touchstart',e=>{on=false;dy=0;if(busy||e.touches.length!==1)return;const t=e.target;if(t.closest&&t.closest('.sheet,.modal,[role=dialog],input,textarea,select'))return;const sc=scr(t);if(sc&&sc.scrollTop>0)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;on=true},{passive:true});
-addEventListener('touchmove',e=>{if(!on)return;const d=e.touches[0].clientY-y0,h=Math.abs(e.touches[0].clientX-x0);if(d<=0||h>d){if(d<=0&&dy===0)on=false;return}dy=d;if(e.cancelable)e.preventDefault();
+addEventListener('touchmove',e=>{if(!on)return;const d=e.touches[0].clientY-y0-DEAD,h=Math.abs(e.touches[0].clientX-x0);if(d<=0&&dy===0&&e.touches[0].clientY-y0>-5)return;if(d<=0||h>d+DEAD){if(d<=0&&dy===0)on=false;return}dy=d;if(e.cancelable)e.preventDefault();
  const p=Math.min(dy,LONG+40)*.45;el.style.transform=`translate(-50%,${p-70+40}px)`;
- if(dy>=LONG)msg('놓으면 앱 새로고침',1);else if(dy>=SHORT)msg(syncOn()?'놓으면 기록 동기화':'놓으면 화면 갱신');else msg('↓ 계속 당기세요')},{passive:false});
+ if(dy>=LONG)msg('놓으면 앱 새로고침',1);else if(dy>=SHORT)msg(syncOn()?'놓으면 기록 동기화':'놓으면 화면 갱신');else if(dy>=20)msg('↓ 계속 당기세요');else hide()},{passive:false});
 const end=async()=>{if(!on)return;on=false;const d=dy;dy=0;
  if(d>=LONG){if(busyWork()){msg('운동 중에는 새로고침하지 않아요');setTimeout(hide,1400);return}msg('앱 새로고침 중…',1);setTimeout(()=>location.reload(),150);return}
  if(d>=SHORT){busy=true;el.style.transform='translate(-50%,40px)';msg(syncOn()?'동기화 중…':'화면 갱신');

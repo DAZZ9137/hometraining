@@ -498,6 +498,10 @@ body:not(.v-home) .home{display:none}
 @media(min-width:600px){.lbar .lall{min-height:44px;font-size:16px;padding:0 18px}.lhd2 .lcats button{min-height:42px!important;font-size:15px!important}}
 :root[data-theme=dark] .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}}
+.lsps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 8px;padding:2px;position:relative}.lsps::-webkit-scrollbar{display:none}
+.lsps button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:var(--mute);font-weight:800;font-size:14.5px;white-space:nowrap}
+.lsps button[aria-current=true]{background:var(--ink);color:var(--bg)}
+@media(min-width:600px){.lsps button{min-height:40px;font-size:16px;padding:0 14px}}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -836,7 +840,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.2.2';
+const APP_VER='1.2.3';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1177,6 +1181,7 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='esave')edSave();
  else if(b.id==='edelc')edDelete();
  else if(b.dataset.lst){if(lpSkip){lpSkip=false;return}if(SEL&&b.dataset.li!=null){const k=+b.dataset.li;SEL.has(k)?SEL.delete(k):SEL.add(k);renderList();return}const[s_,c_,i_]=b.dataset.lst.split('|');st.i=+i_;choose(s_,c_);go('work')}
+ else if(b.dataset.lsp){const T=SP.find(x=>x.id===b.dataset.lsp&&x.cats);if(!T)return;LS=[T.id,T.cats[0].id];hsel=T.id;try{const o=history.state||{};history.replaceState({...o,v:'list',s:LS[0],c:LS[1]},'')}catch(_){}renderList();$('home').scrollTop=0}
  else if(b.dataset.lcat){LS=[LS[0],b.dataset.lcat];try{const o=history.state||{};history.replaceState({...o,v:'list',s:LS[0],c:LS[1]},'')}catch(_){}renderList();$('home').scrollTop=0}
  else if(b.id==='myren')myRename();
  else if(b.id==='favgo'){if(hedit)return;if(!favs().length){toast('운동 목록에서 번호 아래 ☆을 누르면 여기에 모여요');return}LS=['my','fav'];go('list')}
@@ -1389,14 +1394,14 @@ let SEL=null,SADD=false,LMSG='',lpSkip=false;
 function favToggle(id){let F=store.get('hc-fav',[])||[];F=F.includes(id)?F.filter(x=>x!==id):F.concat(id);store.set('hc-fav',F);myLoad();myFront()}
 function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C){view='home';SEL=null;return renderHome()}
  const ci=S.cats.indexOf(C)+1,d=C.ex.filter(id=>done.includes(id)).length,F=favs(),my=(MY.cats||[]).filter(c=>!c.fav);
- $('home').innerHTML=`<p class="lsp">${S.name}${C.com?' · <i class="cm" style="font-size:11px">공통</i>':''}</p><div class="lhd lhd2"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button>${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}/${S.cats.length}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:`<h2><span class="lno2">${ci}/${S.cats.length}</span>${C.name}</h2>`}${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
- <div class="lbar"><p class="lmeta">${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">▶ 전체 시작</button>`}</div>
+ $('home').innerHTML=`${SEL?`<p class="lsp">${S.name}</p>`:`<div class="lsps" id="lsps">${SP.filter(x=>x.cats&&(vis(x)||x===S)).map(x=>`<button data-lsp="${x.id}" aria-current="${x===S}">${x.name}</button>`).join('')}</div>`}<div class="lhd lhd2"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button>${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}/${S.cats.length}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:`<h2><span class="lno2">${ci}/${S.cats.length}</span>${C.name}</h2>`}${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
+ <div class="lbar"><p class="lmeta">${C.com?'<i class="cm" style="font-size:11px;vertical-align:1px">공통</i> ':''}${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">▶ 전체 시작</button>`}</div>
  ${LMSG?`<p class="lmsg">${LMSG}</p>`:''}
  ${C.fav&&!SEL?'<button class="lmk" id="lpick">✓ 골라서 내 코스 만들기</button>':''}
  ${SEL?'<p class="lhint">담을 운동을 눌러 체크하세요</p>':'<p class="lhint">☆ 누르면 즐겨찾기 · 운동을 꾹 누르면 여러 개 골라 내 코스에 담기</p>'}
  <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id),on=SEL&&SEL.has(i),fv=F.includes(id);return`<button class="lrow${dn&&!SEL?' dn':''}${on?' sel':''}" data-lst="${S.id}|${C.id}|${i}" data-li="${i}">${SEL?`<span class="lck">${on?'✓':''}</span>`:`<span class="lnc"><span class="lno">${ci}-${i+1}</span><span class="lfv${fv?' on':''}" data-fav="${id}" role="button" aria-pressed="${fv}" aria-label="즐겨찾기">${fv?'★':'☆'}</span></span>`}<span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span>${SEL?'':`<span class="lr">${dn?'<span class="dk" aria-label="오늘 완료">✓ 완료</span>':''}<span class="lgo">선택 ›</span></span>`}</button>`}).join('')}</div>
  ${SEL?`<div class="lsel"><div class="row"><b>${SEL.size}개 선택</b><button id="lscancel">취소</button><button class="pri" id="lsadd"${SEL.size?'':' disabled'}>내 코스에 담기</button></div>${SADD&&SEL.size?`<div class="opts">${my.map(c=>`<button data-sadd="${c.id}">${edEsc(c.name)}에 담기</button>`).join('')}<button data-sadd="new">＋ 새 코스 만들기</button></div>`:''}</div>`:''}`;
- {const lc=$('lcats'),a=lc&&lc.querySelector('[aria-current=true]');if(a)lc.scrollLeft=a.offsetLeft-lc.clientWidth/2+a.offsetWidth/2}
+ ['lcats','lsps'].forEach(k=>{const lc=$(k),a=lc&&lc.querySelector('[aria-current=true]');if(a)lc.scrollLeft=a.offsetLeft-lc.offsetLeft-lc.clientWidth/2+a.offsetWidth/2});
  const Lw=$('home').querySelector('.llist');let tm=null;
  Lw.addEventListener('pointerdown',e=>{const r=e.target.closest('.lrow');if(!r||SEL||e.target.closest('[data-fav]'))return;clearTimeout(tm);tm=setTimeout(()=>{lpSkip=true;setTimeout(()=>lpSkip=false,450);SEL=new Set([+r.dataset.li]);SADD=false;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}renderList()},520)});
  ['pointerup','pointercancel','pointerleave','pointermove'].forEach(t=>Lw.addEventListener(t,e=>{if(t==='pointermove'&&Math.abs(e.movementY||0)<3&&Math.abs(e.movementX||0)<3)return;clearTimeout(tm)}));

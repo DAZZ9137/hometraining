@@ -462,12 +462,12 @@ body:not(.v-home) .home{display:none}
 .lcats button small{font-weight:600;color:var(--mute);font-size:12.5px}
 .lcats button[aria-current=true]{background:var(--clayt);border-color:var(--clayt);color:#fff}.lcats button[aria-current=true] i{background:rgba(255,255,255,.25);color:#fff}.lcats button[aria-current=true] small{color:#ffe3d6}
 .lno2{display:inline-grid;place-items:center;min-width:44px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font:800 16px "Barlow Condensed",sans-serif;padding:0 6px;margin-right:8px;vertical-align:4px}
-.htile.hfav{background:linear-gradient(155deg,#66798a,#41505d)!important;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;padding:8px 10px!important}
+.htile.hfav{background:linear-gradient(155deg,#66798a,#41505d);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;padding:8px 10px!important}
 .htile.hfav .fs{position:absolute;right:6px;bottom:2px;font-size:clamp(40px,7vw,62px);line-height:1;color:#f5bd1f}
 .htile.hfav .fpics{display:flex;gap:4px}.htile.hfav .fpics i{flex:none;width:clamp(24px,4.2vw,40px);height:clamp(24px,4.2vw,40px);border-radius:7px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 8px,var(--grass2) 8px 16px);box-shadow:0 0 0 1.5px #fff}
 .htile.hfav .fpics svg{position:static!important;width:100%!important;height:100%!important;display:block;opacity:1}
 .htile.hfav .ftx{position:relative;display:flex;flex-direction:column}.htile.hfav b{color:#fff;text-shadow:none;font-size:clamp(15px,2.2vw,19px)}.htile.hfav small{color:#dfe5ea;font-weight:700;opacity:1}
-.htile.hmy{outline:0!important;background:linear-gradient(155deg,#55698a,#33445e)!important}.htile.hmy[aria-pressed=true]{outline:3px solid var(--clay)!important}
+.htile.hmy{outline:0!important;background:linear-gradient(155deg,#55698a,#33445e)}.htile.hmy[aria-pressed=true]{outline:3px solid var(--clay)!important}
 :root[data-theme=dark] .htile.hfav,:root[data-theme=dark] .htile.hmy{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .htile.hfav,:root:not([data-theme=light]) .htile.hmy{box-shadow:0 0 0 1px rgba(255,255,255,.18)}}
 .hren{flex:none;align-self:center;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:800}
@@ -480,6 +480,15 @@ body:not(.v-home) .home{display:none}
 #palm .pg button{aspect-ratio:1;border-radius:10px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);min-height:34px}
 #palm .pg button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 #palm .pa{display:flex;gap:8px;margin-top:14px}#palm .pa button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:15px}
+.lsp{margin:0 0 6px 2px;font-size:13px;font-weight:800;color:var(--mute)}
+.lhd2{align-items:center;gap:8px}.lhd2 .lcats{flex:1;min-width:0;margin:0;padding:2px}
+.lhd2 .lcats button{min-height:48px;font-size:15.5px}.lhd2 .lcats button i{min-width:38px}
+.htile.hfav.fempty .fs{color:rgba(255,255,255,.55)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.hren2{position:absolute;right:4px;top:4px;z-index:3;width:30px;height:30px;border-radius:50%;background:#fff;color:#222;font-size:15px;line-height:30px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.hmng{margin:14px 0 6px;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}.hmng h3{margin:0 0 6px;font-size:16px}
+.hmr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.hmr:first-of-type{border-top:0}.hmr b{flex:1;min-width:0;font-size:15px}.hmr small{color:var(--mute);font-size:13px}
+.hmr button{flex:none;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:13.5px;padding:0 10px}.hmr .del{color:#c0392b}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -818,7 +827,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.2.1';
+const APP_VER='1.2.2';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -827,6 +836,11 @@ const verUI=()=>{const e=document.getElementById('ver');if(e){e.innerHTML=verHtm
 /* 운동 이름+태그: 한 줄에 들어가도록 ①이름 글자를 조금 줄이고 ②그래도 안 되면 '준비물 ·' 글자를 생략하고, 그래도 안 되는 아주 좁은 화면에서만 두 줄 */
 function nmFit(){const i=document.getElementById('info'),nm=i&&i.querySelector('.nm'),h=nm&&nm.querySelector('h2');if(!h)return;h.style.fontSize='';nm.classList.add('one');nm.classList.remove('np');const base=parseFloat(getComputedStyle(h).fontSize),ov=()=>nm.scrollWidth>nm.clientWidth+.5,shrink=m=>{let f=parseFloat(h.style.fontSize)||base;while(ov()&&f>m){f-=.5;h.style.fontSize=f+'px'}return !ov()};if(shrink(Math.max(19,base*.86)))return;h.style.fontSize='';nm.classList.add('np');if(shrink(Math.max(16,base*.73)))return;nm.classList.remove('one','np');h.style.fontSize=''}
 {const inf=document.getElementById('info');if(inf)new MutationObserver(nmFit).observe(inf,{childList:true});addEventListener('resize',nmFit);addEventListener('orientationchange',()=>setTimeout(nmFit,200));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(nmFit)}
+function myRename(){const v=prompt('대분류 이름 (최대 8자)',MY.name);if(v===null)return;const n=v.trim().slice(0,8)||'내 코스';MY.name=n;store.set('hc-myname',n);renderHome();renderTop&&renderTop()}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-myren]');if(!r)return;e.stopPropagation();e.preventDefault();myRename()},true);
+function myDel(id){const L=store.get('hc-my',[])||[],c=L.find(x=>x.id===id);if(!c||!confirm(`'${c.name}' 코스를 삭제할까요? 되돌릴 수 없어요.`))return;store.set('hc-my',L.filter(x=>x.id!==id));myLoad();if(!myN()&&hsel==='my')hsel=null;renderHome()}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-mydel]');if(!d)return;e.stopPropagation();e.preventDefault();myDel(d.dataset.mydel)},true);
+function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 /* 대분류 타일 색: 기본색 하나 → 줄무늬 두 톤 자동 */
 let TCOL=store.get('hc-tcol',{})||{};
 const hex2hsl=h=>{let r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,S*100,L*100]};
@@ -835,7 +849,7 @@ const tileBg=c=>{const[h,s_,l]=hex2hsl(c);return`background:repeating-linear-gra
 const PAL=(()=>{const o=[],H=[0,12,24,36,48,70,95,120,140,160,175,190,205,220,235,250,265,280,295,310,325,340],toHex=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
  [[52,44],[46,34]].forEach(([S,L])=>H.forEach(h=>o.push(toHex(h,S+(h>=40&&h<=70?-6:0),L-(h>=40&&h<=100?6:0)))));
  ['#3d8a5c','#2f6b47','#6b7178','#4a5563','#33383d','#7a6a5a','#5a4636','#8a7a4a','#3c4e6b','#5c4a6b','#6b4a4a','#2f5d62'].forEach(c=>o.push(c));return o})();
-function palOpen(sid){const S=SP.find(x=>x.id===sid);if(!S)return;let cur=TCOL[sid]||'';const m=document.createElement('div');m.id='palm';
+function palOpen(sid){const S=sid==='fav'?{name:'즐겨찾기'}:SP.find(x=>x.id===sid);if(!S)return;let cur=TCOL[sid]||'';const m=document.createElement('div');m.id='palm';
  const draw=()=>{m.innerHTML=`<div class="pb" role="dialog" aria-label="${S.name} 색 바꾸기"><h3>${S.name} 색</h3><p>색 하나를 고르면 줄무늬 두 톤이 자동으로 맞춰져요 · ${PAL.length}가지</p><div class="pv" style="${cur?tileBg(cur):'background:repeating-linear-gradient(90deg,var(--grass) 0 34px,var(--grass2) 34px 68px)'}">${S.name}</div><div class="pg">${PAL.map(c=>`<button data-pc="${c}" aria-label="색 ${c}" aria-pressed="${c===cur}" style="background:${c}"></button>`).join('')}</div><div class="pa"><button data-pc="">기본(초록)</button><button id="palok" style="background:var(--clayt);color:#fff;border-color:var(--clayt)">완료</button></div></div>`};
  draw();document.body.appendChild(m);
  m.addEventListener('click',e=>{if(e.target===m){m.remove();return}const b=e.target.closest('button');if(!b)return;e.stopPropagation();
@@ -1155,8 +1169,8 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='edelc')edDelete();
  else if(b.dataset.lst){if(lpSkip){lpSkip=false;return}if(SEL&&b.dataset.li!=null){const k=+b.dataset.li;SEL.has(k)?SEL.delete(k):SEL.add(k);renderList();return}const[s_,c_,i_]=b.dataset.lst.split('|');st.i=+i_;choose(s_,c_);go('work')}
  else if(b.dataset.lcat){LS=[LS[0],b.dataset.lcat];try{const o=history.state||{};history.replaceState({...o,v:'list',s:LS[0],c:LS[1]},'')}catch(_){}renderList();$('home').scrollTop=0}
- else if(b.id==='myren'){const v=prompt('대분류 이름 (최대 8자)',MY.name);if(v===null)return;const n=v.trim().slice(0,8)||'내 코스';MY.name=n;store.set('hc-myname',n);renderHome()}
- else if(b.id==='favgo'){LS=['my','fav'];go('list')}
+ else if(b.id==='myren')myRename();
+ else if(b.id==='favgo'){if(hedit)return;if(!favs().length){toast('운동 목록에서 번호 아래 ☆을 누르면 여기에 모여요');return}LS=['my','fav'];go('list')}
  else if(b.id==='lpick'){const C=MY.cats&&MY.cats.find(c=>c.fav);SEL=new Set(C?C.ex.map((_,i)=>i):[]);SADD=false;renderList()}
  else if(b.id==='lscancel'){SEL=null;SADD=false;renderList()}
  else if(b.id==='lsadd'){const my=(MY.cats||[]).filter(c=>!c.fav);if(!my.length)selAdd('new');else{SADD=!SADD;renderList()}}
@@ -1294,7 +1308,8 @@ function renderHome(){if(view==='list')return renderList();if(view==='edit')retu
   if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
  $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 편집':'어떤 운동을 할까요?'}</h2><div class="ver" id="ver">${verHtml()}</div><span class="hbtns"><button id="logbtnH">📊 기록</button><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'✎ 편집'}</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">끌어서 순서 변경 · ✕ 메인에서 숨기기 · 🎨 색 바꾸기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
- <div class="htiles${hedit?' editing':''}" id="htiles">${(()=>{const F=favs();return F.length?`<button class="htile hfav" id="favgo"><span class="fs">★</span><span class="fpics">${F.slice(0,3).map(id=>`<i>${thumb(id)}</i>`).join('')}</span><span class="ftx"><b>즐겨찾기</b><small>운동 ${F.length}개</small></span></button>`:''})()}${myN()?'':`<button class="htile hmynew" id="mynew"><span class="pl">＋</span><b>내 코스</b><small>만들기</small></button>`}${act.map(s=>`<button class="htile${s===MY?' hmy':''}" data-hs="${s.id}"${s!==MY&&TCOL[s.id]?` style="${tileBg(TCOL[s.id])}"`:''} aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||(s===MY?(s.cats.find(c=>!c.fav)||s.cats[0]):s.cats[0]).ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s===MY?(myN()?myN()+'개 코스':'즐겨찾기'):s.cats.length+'분류'}</small><small>운동 ${s===MY?new Set(s.cats.filter(c=>!c.fav).flatMap(c=>c.ex)).size:nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit&&s!==MY?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span><span class="hpal" data-tcol="${s.id}" role="button" aria-label="${s.name} 색 바꾸기">🎨</span>`:''}</button>`).join('')}</div>
+ <div class="htiles${hedit?' editing':''}" id="htiles">${(()=>{const F=favs();return `<button class="htile hfav${F.length?'':' fempty'}" id="favgo"${TCOL.fav?` style="${tileBg(TCOL.fav).replace('repeating-linear-gradient(90deg,','linear-gradient(155deg,').replace(/ 0 34px| 34px 68px/g,'')}"`:''}>${hedit?'<span class="hpal" data-tcol="fav" role="button" aria-label="즐겨찾기 색 바꾸기">🎨</span>':''}<span class="fs">${F.length?'★':'☆'}</span><span class="fpics">${F.slice(0,3).map(id=>`<i>${thumb(id)}</i>`).join('')}</span><span class="ftx"><b>즐겨찾기</b><small>${F.length?'운동 '+F.length+'개':'아직 없어요'}</small></span></button>`})()}${myN()?'':`<button class="htile hmynew" id="mynew"><span class="pl">＋</span><b>내 코스</b><small>만들기</small></button>`}${act.map(s=>`<button class="htile${s===MY?' hmy':''}" data-hs="${s.id}"${TCOL[s.id]?` style="${tileBg(TCOL[s.id])}"`:''} aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||(s===MY?(s.cats.find(c=>!c.fav)||s.cats[0]):s.cats[0]).ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s===MY?(myN()?myN()+'개 코스':'즐겨찾기'):s.cats.length+'분류'}</small><small>운동 ${s===MY?new Set(s.cats.filter(c=>!c.fav).flatMap(c=>c.ex)).size:nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit&&s===MY?`<span class="hren2" data-myren="1" role="button" aria-label="이름 바꾸기">✎</span><span class="hpal" data-tcol="my" role="button" aria-label="색 바꾸기">🎨</span>`:''}${hedit&&s!==MY?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span><span class="hpal" data-tcol="${s.id}" role="button" aria-label="${s.name} 색 바꾸기">🎨</span>`:''}</button>`).join('')}</div>
+ ${hedit&&myN()?`<div class="hmng"><h3>${MY.name} 관리</h3>${MY.cats.filter(c=>!c.fav).map(c=>`<div class="hmr"><b>${edEsc(c.name)}</b><small>${c.ex.length}개</small><button data-myedit="${c.id}">✎ 편집</button><button class="del" data-mydel="${c.id}">✕ 삭제</button></div>`).join('')}</div>`:''}
  <div class="hsec"><h3>${S.name}</h3>${S===MY?'<button class="hren" id="myren" aria-label="이름 바꾸기">✎ 이름</button>':''}<span>${S===MY?myN()+'개 코스'+(favs().length?' · 즐겨찾기 '+favs().length+'개':''):S.cats.length+'개 분류'} · 카드를 누르면 운동 목록 · 시작 ›은 바로 시작</span></div>
  <div class="hgrid">${(S===MY?S.cats.filter(c=>!c.fav):S.cats).map((c,ci,AR)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
   return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${AR.length}</small></span><div class="hn"><div class="hl"><b>${c.name}</b>${c.com?'<i class="cm">공통</i>':''}</div><small>${c.ex.length}개 · 약 ${catMin([c])}분</small></div></div>
@@ -1303,7 +1318,7 @@ function renderHome(){if(view==='list')return renderList();if(view==='edit')retu
 /* 홈 종목 타일 드래그: 길게 누르거나 '⇄ 순서' */
 {const H=$('home');
  H.addEventListener('contextmenu',e=>{if(e.target.closest('.htile'))e.preventDefault()});
- H.addEventListener('pointerdown',e=>{const t=e.target.closest('.htile');if(!t||t.id==='mynew'||t.dataset.hs==='my')return;
+ H.addEventListener('pointerdown',e=>{const t=e.target.closest('.htile');if(!t||t.id==='mynew'||t.id==='favgo'||t.dataset.hs==='my')return;
   if(!hedit&&e.target.closest('.hgrip')){hedit=true;$('htiles').classList.add('editing');const o=$('hord');o.textContent='완료';o.classList.add('on');document.querySelector('.hhead h2').textContent='종목 편집'}
   if(e.target.closest('.hhide')||e.target.closest('.hpal'))return;
   if(hedit){hdrag=t;try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add('hdrag');e.preventDefault();return}
@@ -1365,8 +1380,7 @@ let SEL=null,SADD=false,LMSG='',lpSkip=false;
 function favToggle(id){let F=store.get('hc-fav',[])||[];F=F.includes(id)?F.filter(x=>x!==id):F.concat(id);store.set('hc-fav',F);myLoad();myFront()}
 function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C){view='home';SEL=null;return renderHome()}
  const ci=S.cats.indexOf(C)+1,d=C.ex.filter(id=>done.includes(id)).length,F=favs(),my=(MY.cats||[]).filter(c=>!c.fav);
- $('home').innerHTML=`<div class="lhd"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button><h2><small>${S.name}</small><span class="lno2">${ci}/${S.cats.length}</span>${C.name}${C.com?' <i class="cm" style="font-size:12px;vertical-align:4px">공통</i>':''}</h2>${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
- ${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:''}
+ $('home').innerHTML=`<p class="lsp">${S.name}${C.com?' · <i class="cm" style="font-size:11px">공통</i>':''}</p><div class="lhd lhd2"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button>${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}/${S.cats.length}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:`<h2><span class="lno2">${ci}/${S.cats.length}</span>${C.name}</h2>`}${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
  <p class="lmeta">${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>
  ${LMSG?`<p class="lmsg">${LMSG}</p>`:''}
  ${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">처음부터 시작 ›</button>`}

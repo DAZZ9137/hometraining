@@ -443,7 +443,8 @@ body:not(.v-home) .home{display:none}
 .lrow .lgo,.lrow .dk{font-size:15px}.lall{min-height:56px;font-size:18px}.lhd h2{font-size:28px}.lhd h2 small{font-size:14px}.lmeta{font-size:15px}.lback{width:48px;height:48px;font-size:28px}}
 @media(min-width:1000px){.lrow .tb{width:96px;height:96px}.lrow b{font-size:19px}}
 .lrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.lrow .lfv{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:24px;line-height:1;color:var(--line);border-radius:10px;cursor:pointer}
+.lrow .lnc{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;margin:-4px 0 -4px -4px}.lrow .lnc .lno{min-width:0;text-align:center}
+.lrow .lfv{width:40px;height:40px;display:grid;place-items:center;font-size:24px;line-height:1;color:#c9cdc4;border-radius:10px;cursor:pointer}
 .lrow .lfv.on{color:#f2b100}
 .lhint{font-size:12.5px;color:var(--mute);margin:-6px 0 10px}
 .lmk{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-weight:800;font-size:14px;color:var(--ink);margin:0 0 12px}
@@ -1336,7 +1337,7 @@ function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(
  ${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">처음부터 시작 ›</button>`}
  ${C.fav&&!SEL?'<button class="lmk" id="lpick">✓ 골라서 내 코스 만들기</button>':''}
  ${SEL?'<p class="lhint">담을 운동을 눌러 체크하세요</p>':'<p class="lhint">☆ 누르면 즐겨찾기 · 운동을 꾹 누르면 여러 개 골라 내 코스에 담기</p>'}
- <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id),on=SEL&&SEL.has(i),fv=F.includes(id);return`<button class="lrow${dn&&!SEL?' dn':''}${on?' sel':''}" data-lst="${S.id}|${C.id}|${i}" data-li="${i}">${SEL?`<span class="lck">${on?'✓':''}</span>`:`<span class="lno">${ci}-${i+1}</span>`}<span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span>${SEL?'':`<span class="lfv${fv?' on':''}" data-fav="${id}" role="button" aria-pressed="${fv}" aria-label="즐겨찾기">${fv?'★':'☆'}</span><span class="lr">${dn?'<span class="dk" aria-label="오늘 완료">✓ 완료</span>':''}<span class="lgo">선택 ›</span></span>`}</button>`}).join('')}</div>
+ <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id),on=SEL&&SEL.has(i),fv=F.includes(id);return`<button class="lrow${dn&&!SEL?' dn':''}${on?' sel':''}" data-lst="${S.id}|${C.id}|${i}" data-li="${i}">${SEL?`<span class="lck">${on?'✓':''}</span>`:`<span class="lnc"><span class="lno">${ci}-${i+1}</span><span class="lfv${fv?' on':''}" data-fav="${id}" role="button" aria-pressed="${fv}" aria-label="즐겨찾기">${fv?'★':'☆'}</span></span>`}<span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span>${SEL?'':`<span class="lr">${dn?'<span class="dk" aria-label="오늘 완료">✓ 완료</span>':''}<span class="lgo">선택 ›</span></span>`}</button>`}).join('')}</div>
  ${SEL?`<div class="lsel"><div class="row"><b>${SEL.size}개 선택</b><button id="lscancel">취소</button><button class="pri" id="lsadd"${SEL.size?'':' disabled'}>내 코스에 담기</button></div>${SADD&&SEL.size?`<div class="opts">${my.map(c=>`<button data-sadd="${c.id}">${edEsc(c.name)}에 담기</button>`).join('')}<button data-sadd="new">＋ 새 코스 만들기</button></div>`:''}</div>`:''}`;
  {const lc=$('lcats'),a=lc&&lc.querySelector('[aria-current=true]');if(a)lc.scrollLeft=a.offsetLeft-lc.clientWidth/2+a.offsetWidth/2}
  const Lw=$('home').querySelector('.llist');let tm=null;

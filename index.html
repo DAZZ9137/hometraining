@@ -687,8 +687,8 @@ SP.forEach(s=>{if(['baseball','body','diet'].includes(s.id))s.cats=[COM_PRE,...s
 const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
-/* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 1.10 → 1.11 → 1.12 …, 큰 변화는 2.0). 메인 상단에 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.13';
+/* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
+const APP_VER='1.0.0';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?'<button id="verUp">새 버전<br>업데이트</button>':`<span class="vtx">v${APP_VER}${VER.st==='ok'?'<br>최신':''}</span>`;
 const verUI=()=>{const e=document.getElementById('ver');if(e)e.innerHTML=verHtml()};

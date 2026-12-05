@@ -496,6 +496,8 @@ body:not(.v-home) .home{display:none}
 .lbar{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.lbar .lmeta{flex:1;min-width:0;margin:0}
 .lbar .lall{flex:none;width:auto;min-height:40px;margin:0;padding:0 14px;font-size:14.5px;font-weight:800;border-radius:999px;background:light-dark(#e4efe8,#4a3b31);color:var(--clayt);border:1.5px solid color-mix(in srgb,var(--clayt) 45%,transparent)}
 @media(min-width:600px){.lbar .lall{min-height:44px;font-size:16px;padding:0 18px}.lhd2 .lcats button{min-height:42px!important;font-size:15px!important}}
+:root[data-theme=dark] .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>

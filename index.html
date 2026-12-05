@@ -404,7 +404,7 @@ body:not(.v-home) .home{display:none}
 .lrow .tb{flex:none;width:64px;height:64px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 14px,var(--grass2) 14px 28px)}.lrow .tb svg{width:100%;height:100%;display:block}
 .lrow .ln{flex:1;min-width:0}.lrow b{display:block;font-size:15.5px;line-height:1.3}.lrow small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4}
 .lrow .lno{flex:none;font:700 13px "Barlow Condensed",sans-serif;color:var(--mute);min-width:26px}
-.lrow .lgo{flex:none;font-size:13px;font-weight:800;color:var(--clayt)}.lrow.dn{opacity:.72}.lrow.dn .lgo{color:var(--mute)}
+.lrow .lgo{flex:none;font-size:13px;font-weight:800;color:var(--clayt)}.lrow .tb{position:relative}.lrow .dk{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#1f9d55;color:#fff;font:900 13px/22px sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #fff}.lrow.dn{background:var(--soft)}.lrow.dn b{color:var(--mute)}
 .hcf .go{padding:6px 2px 6px 12px;margin:-6px 0}
 .htile.hmynew{background:transparent;border:2px dashed var(--line);color:var(--mute);justify-content:center;align-items:center;flex-direction:column!important;gap:2px;box-shadow:none}
 .htile.hmynew b{font-size:15px;color:var(--ink)}.htile.hmynew .pl{font-size:26px;line-height:1;color:var(--clayt);font-weight:900}
@@ -1278,7 +1278,7 @@ function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(
  $('home').innerHTML=`<div class="lhd"><button class="lback" id="lback" aria-label="뒤로">‹</button><h2><small>${S.name} · ${ci}/${S.cats.length}</small>${C.name}${C.com?' <i class="cm" style="font-size:12px;vertical-align:4px">공통</i>':''}</h2>${S===MY?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
  <p class="lmeta">${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>
  <button class="lall" data-lst="${S.id}|${C.id}|0">처음부터 시작 ›</button>
- <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id);return`<button class="lrow${dn?' dn':''}" data-lst="${S.id}|${C.id}|${i}"><span class="lno">${ci}-${i+1}</span><span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span><span class="lgo">${dn?'✓ 완료':'여기서 ›'}</span></button>`}).join('')}</div>`}
+ <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id);return`<button class="lrow${dn?' dn':''}" data-lst="${S.id}|${C.id}|${i}"><span class="lno">${ci}-${i+1}</span><span class="tb">${thumb(id)}${dn?'<i class="dk" aria-label="오늘 완료">✓</i>':''}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span><span class="lgo">선택 ›</span></button>`}).join('')}</div>`}
 function setView(v){if(v!=='home')hedit=false;view=v;const hv=v==='home'||v==='list'||v==='edit';document.body.classList.toggle('v-home',hv);if(hv){renderHome();$('home').scrollTop=0}else requestAnimationFrame(spScroll)}
 choose(st.s,st.c);
 setView('home');

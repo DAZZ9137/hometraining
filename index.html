@@ -489,6 +489,13 @@ body:not(.v-home) .home{display:none}
 .hmng{margin:14px 0 6px;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}.hmng h3{margin:0 0 6px;font-size:16px}
 .hmr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.hmr:first-of-type{border-top:0}.hmr b{flex:1;min-width:0;font-size:15px}.hmr small{color:var(--mute);font-size:13px}
 .hmr button{flex:none;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:13.5px;padding:0 10px}.hmr .del{color:#c0392b}
+.lhd2 .lcats button{min-height:38px!important;font-size:14px!important;padding:0 12px 0 5px;border-radius:10px;gap:6px}
+.lhd2 .lcats button i{min-width:32px!important;height:26px;font-size:13px;border-radius:6px}
+.lhd2 .lcats button[aria-current=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.lhd2 .lcats button[aria-current=true] i{background:rgba(127,127,127,.35);color:var(--bg)}.lhd2 .lcats button[aria-current=true] small{color:inherit;opacity:.75}
+.lhd2 .lback{width:40px;height:40px;font-size:24px;border-radius:10px}
+.lbar{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.lbar .lmeta{flex:1;min-width:0;margin:0}
+.lbar .lall{flex:none;width:auto;min-height:40px;margin:0;padding:0 14px;font-size:14.5px;font-weight:800;border-radius:999px;background:var(--tint);color:var(--clayt);border:1.5px solid color-mix(in srgb,var(--clayt) 35%,transparent)}
+@media(min-width:600px){.lbar .lall{min-height:44px;font-size:16px;padding:0 18px}.lhd2 .lcats button{min-height:42px!important;font-size:15px!important}}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -1381,9 +1388,8 @@ function favToggle(id){let F=store.get('hc-fav',[])||[];F=F.includes(id)?F.filte
 function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C){view='home';SEL=null;return renderHome()}
  const ci=S.cats.indexOf(C)+1,d=C.ex.filter(id=>done.includes(id)).length,F=favs(),my=(MY.cats||[]).filter(c=>!c.fav);
  $('home').innerHTML=`<p class="lsp">${S.name}${C.com?' · <i class="cm" style="font-size:11px">공통</i>':''}</p><div class="lhd lhd2"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button>${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}/${S.cats.length}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:`<h2><span class="lno2">${ci}/${S.cats.length}</span>${C.name}</h2>`}${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
- <p class="lmeta">${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>
+ <div class="lbar"><p class="lmeta">${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">▶ 처음부터</button>`}</div>
  ${LMSG?`<p class="lmsg">${LMSG}</p>`:''}
- ${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">처음부터 시작 ›</button>`}
  ${C.fav&&!SEL?'<button class="lmk" id="lpick">✓ 골라서 내 코스 만들기</button>':''}
  ${SEL?'<p class="lhint">담을 운동을 눌러 체크하세요</p>':'<p class="lhint">☆ 누르면 즐겨찾기 · 운동을 꾹 누르면 여러 개 골라 내 코스에 담기</p>'}
  <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id),on=SEL&&SEL.has(i),fv=F.includes(id);return`<button class="lrow${dn&&!SEL?' dn':''}${on?' sel':''}" data-lst="${S.id}|${C.id}|${i}" data-li="${i}">${SEL?`<span class="lck">${on?'✓':''}</span>`:`<span class="lnc"><span class="lno">${ci}-${i+1}</span><span class="lfv${fv?' on':''}" data-fav="${id}" role="button" aria-pressed="${fv}" aria-label="즐겨찾기">${fv?'★':'☆'}</span></span>`}<span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span>${SEL?'':`<span class="lr">${dn?'<span class="dk" aria-label="오늘 완료">✓ 완료</span>':''}<span class="lgo">선택 ›</span></span>`}</button>`}).join('')}</div>

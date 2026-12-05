@@ -471,7 +471,8 @@ body:not(.v-home) .home{display:none}
  <div class="srow"><span>종목 순서<small>드래그로 순서 변경</small></span><button class="sbtn" id="ordgo">순서 편집하기</button></div>
  <div class="srow col"><span>메인에 표시할 종목<small>누르면 표시 ↔ 숨김 전환</small></span><div class="vchips" id="vchips"></div></div>
  <div class="srow col" id="syncrow"><span>Google 동기화<small>내 구글 드라이브의 앱 전용 폴더에 저장 · 기록·설정을 내 모든 기기에서 이어서</small></span><div id="syncbox"></div><input type="file" id="syFile" accept=".json,application/json" hidden></div>
- <div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
+ <div class="srow col"><span>기록 백업<small>운동 기록·설정·내 코스를 파일로 저장하거나, 저장한 파일에서 불러옵니다. 구글 로그인 없이 기기를 바꿀 때 쓰세요.</small></span><div class="sybtn"><button class="sbtn" id="bkOut">파일로 내보내기</button><button class="sbtn" id="bkIn">파일에서 불러오기</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden><small id="bkMsg" style="color:var(--mute)"></small></div>
+<div class="srow"><span>오늘 완료 기록</span><button class="sbtn warn" id="resetdone">초기화</button></div>
  <button class="sclose" id="setclose">닫기</button>
 </div></div>
 <script>
@@ -783,6 +784,22 @@ const verUI=()=>{const e=document.getElementById('ver');if(e){e.innerHTML=verHtm
 /* 운동 이름+태그: 한 줄에 들어가도록 ①이름 글자를 조금 줄이고 ②그래도 안 되면 '준비물 ·' 글자를 생략하고, 그래도 안 되는 아주 좁은 화면에서만 두 줄 */
 function nmFit(){const i=document.getElementById('info'),nm=i&&i.querySelector('.nm'),h=nm&&nm.querySelector('h2');if(!h)return;h.style.fontSize='';nm.classList.add('one');nm.classList.remove('np');const base=parseFloat(getComputedStyle(h).fontSize),ov=()=>nm.scrollWidth>nm.clientWidth+.5,shrink=m=>{let f=parseFloat(h.style.fontSize)||base;while(ov()&&f>m){f-=.5;h.style.fontSize=f+'px'}return !ov()};if(shrink(Math.max(19,base*.86)))return;h.style.fontSize='';nm.classList.add('np');if(shrink(Math.max(16,base*.73)))return;nm.classList.remove('one','np');h.style.fontSize=''}
 {const inf=document.getElementById('info');if(inf)new MutationObserver(nmFit).observe(inf,{childList:true});addEventListener('resize',nmFit);addEventListener('orientationchange',()=>setTimeout(nmFit,200));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(nmFit)}
+/* 기록 백업: 파일로 내보내기 / 불러오기 (구글 로그인 없이 기기 이동용) */
+{const SKIP=/^hc-(drive|sync-last|debug)/,msg=t=>{const m=$('bkMsg');if(m)m.textContent=t};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bkOut'){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('hc-')&&!SKIP.test(k)){try{data[k]=JSON.parse(localStorage.getItem(k))}catch(_){}}}
+  const d=new Date().toLocaleDateString('sv'),blob=new Blob([JSON.stringify({app:'hometraining',ver:APP_VER,at:Date.now(),data})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`홈트코치_백업_${d}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);msg(`기록 ${(data['hc-log']||[]).length}개를 파일로 저장했어요.`)}
+ else if(b.id==='bkIn')$('bkFile').click()});
+const inp=$('bkFile');inp&&inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ let o;try{o=JSON.parse(await f.text())}catch(_){msg('백업 파일을 읽을 수 없어요.');return}
+ if(!o||o.app!=='hometraining'||!o.data){msg('홈트 코치 백업 파일이 아니에요.');return}
+ const L=Array.isArray(o.data['hc-log'])?o.data['hc-log']:[];
+ if(!confirm(`백업 파일(${o.at?new Date(o.at).toLocaleDateString():'날짜 없음'})에서 불러올까요?\n· 운동 기록 ${L.length}개는 지금 기록과 합칩니다\n· 설정·순서·내 코스는 파일 내용으로 바뀝니다`))return;
+ const cur=store.get('hc-log',[])||[],seen=new Set(cur.map(x=>String(x.t))),add=L.filter(x=>x&&x.t&&!seen.has(String(x.t)));
+ Object.keys(o.data).forEach(k=>{if(!k.startsWith('hc-')||SKIP.test(k)||k==='hc-log'||k==='hc-log-del')return;store.set(k,o.data[k])});
+ store.set('hc-log',cur.concat(add).sort((a,b)=>a.t-b.t));store.set('hc-prefs-ts',Date.now());
+ msg(`기록 ${add.length}개를 더했어요. 다시 불러오는 중…`);setTimeout(()=>location.reload(),900)})}
 /* 당겨서 새로고침: 짧게 = 기록 동기화(구글 연동), 길게 = 앱 전체 새로고침 */
 {const el=document.createElement('div');el.id='ptr';el.setAttribute('role','status');document.body.appendChild(el);
 const SHORT=80,LONG=260;let y0=0,x0=0,dy=0,on=false,busy=false;

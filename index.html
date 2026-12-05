@@ -442,6 +442,19 @@ body:not(.v-home) .home{display:none}
 .lrow b{font-size:18px}.lrow small{font-size:14px}.lrow .lno{font-size:15px;min-width:30px}
 .lrow .lgo,.lrow .dk{font-size:15px}.lall{min-height:56px;font-size:18px}.lhd h2{font-size:28px}.lhd h2 small{font-size:14px}.lmeta{font-size:15px}.lback{width:48px;height:48px;font-size:28px}}
 @media(min-width:1000px){.lrow .tb{width:96px;height:96px}.lrow b{font-size:19px}}
+.lrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lrow .lfv{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:24px;line-height:1;color:var(--line);border-radius:10px;cursor:pointer}
+.lrow .lfv.on{color:#f2b100}
+.lhint{font-size:12.5px;color:var(--mute);margin:-6px 0 10px}
+.lmk{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-weight:800;font-size:14px;color:var(--ink);margin:0 0 12px}
+.lrow .lck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#fff}
+.lrow.sel{border-color:#7a5bd1;background:color-mix(in srgb,#7a5bd1 8%,var(--bg))}.lrow.sel .lck{background:#7a5bd1;border-color:#7a5bd1}
+.lsel{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);margin-top:14px;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.lsel .row{display:flex;gap:8px;align-items:center}.lsel .row b{flex:1;font-size:15px}
+.lsel button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:15px;padding:0 14px;color:var(--ink)}
+.lsel .pri{background:#7a5bd1;border-color:#7a5bd1;color:#fff}
+.lsel .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lsel .opts button{min-height:42px;font-size:14px}
+.lmsg{color:#1f9d55;font-weight:800;font-size:14px;margin:-4px 0 10px}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -841,7 +854,9 @@ applyTheme();
 {const O=store.get('hc-order',null);if(Array.isArray(O))SP.sort((a,b)=>{const base=SP.map(s=>s.id),ix=id=>{const k=O.indexOf(id);return k>=0?k:50+base.indexOf(id)};return ix(a.id)-ix(b.id)})}
 /* 내 코스: 사용자가 고른 운동으로 만든 코스 (hc-my, 구글 동기화 포함). 항상 대분류 맨 앞 */
 const MY={id:'my',name:'내 코스',my:1,cats:null,soon:true};
-function myLoad(){const L=(store.get('hc-my',[])||[]).filter(c=>c&&c.id&&Array.isArray(c.ex)).map(c=>({id:c.id,name:c.name||'내 코스',sub:'',ex:c.ex.filter(id=>X[id])})).filter(c=>c.ex.length);MY.cats=L.length?L:null;MY.soon=!L.length}
+function myLoad(){const L=(store.get('hc-my',[])||[]).filter(c=>c&&c.id&&Array.isArray(c.ex)).map(c=>({id:c.id,name:c.name||'내 코스',sub:'',ex:c.ex.filter(id=>X[id])})).filter(c=>c.ex.length);const F=favs();if(F.length)L.unshift({id:'fav',name:'★ 즐겨찾기',sub:'별표한 운동',fav:1,ex:F});MY.cats=L.length?L:null;MY.soon=!L.length}
+const favs=()=>(store.get('hc-fav',[])||[]).filter(id=>X[id]);
+const myN=()=>MY.cats?MY.cats.filter(c=>!c.fav).length:0;
 const myFront=()=>{const i=SP.indexOf(MY);if(i>0){SP.splice(i,1);SP.unshift(MY)}};
 myLoad();SP.unshift(MY);
 let editing=false,drag=null,lp=null,HIDE=store.get('hc-hidden',[]);
@@ -1088,7 +1103,7 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='hord'){hedit=!hedit;renderHome()}
  else if(b.dataset.hs){if(hedit)return;hsel=b.dataset.hs;renderHome()}
  else if(b.dataset.hc){const[s_,c_]=b.dataset.hc.split('|');if(ev.target.closest('.go')){st.i=0;choose(s_,c_);go('work')}else{LS=[s_,c_];go('list')}}
- else if(b.id==='lback'){if(view==='edit'&&ED&&ED.dirty&&!confirm('저장하지 않고 나갈까요?'))return;history.state&&history.state.d?history.back():setView('home')}
+ else if(b.id==='lback'){if(view==='list'&&SEL){SEL=null;SADD=false;renderList();return}if(view==='edit'&&ED&&ED.dirty&&!confirm('저장하지 않고 나갈까요?'))return;history.state&&history.state.d?history.back():setView('home')}
  else if(b.id==='mynew')edOpen(null);
  else if(b.dataset.myedit)edOpen(b.dataset.myedit);
  else if(b.dataset.etab){ED.tab=b.dataset.etab;edBody()}
@@ -1098,7 +1113,11 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.dataset.edel){ED.ex.splice(+b.dataset.edel,1);ED.dirty=1;edPick();edBody()}
  else if(b.id==='esave')edSave();
  else if(b.id==='edelc')edDelete();
- else if(b.dataset.lst){const[s_,c_,i_]=b.dataset.lst.split('|');st.i=+i_;choose(s_,c_);go('work')}
+ else if(b.dataset.lst){if(lpSkip){lpSkip=false;return}if(SEL&&b.dataset.li!=null){const k=+b.dataset.li;SEL.has(k)?SEL.delete(k):SEL.add(k);renderList();return}const[s_,c_,i_]=b.dataset.lst.split('|');st.i=+i_;choose(s_,c_);go('work')}
+ else if(b.id==='lpick'){const C=MY.cats&&MY.cats.find(c=>c.fav);SEL=new Set(C?C.ex.map((_,i)=>i):[]);SADD=false;renderList()}
+ else if(b.id==='lscancel'){SEL=null;SADD=false;renderList()}
+ else if(b.id==='lsadd'){const my=(MY.cats||[]).filter(c=>!c.fav);if(!my.length)selAdd('new');else{SADD=!SADD;renderList()}}
+ else if(b.dataset.sadd)selAdd(b.dataset.sadd);
  else if(b.id==='setclose')closeSet();
  else if(b.id==='ordgo'){closeSet();if(view==='home'){hedit=true;renderHome()}else{editing=true;renderTop()}}
  else if(b.id==='resetdone'){if(b.dataset.arm){done=[];store.set(today,done);renderStrip();b.textContent='초기화됨';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='한 번 더 누르면 초기화'}}
@@ -1232,8 +1251,8 @@ function renderHome(){if(view==='list')return renderList();if(view==='edit')retu
   if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
  $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><div class="ver" id="ver">${verHtml()}</div><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="logbtnH">📊 기록</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
- <div class="htiles${hedit?' editing':''}" id="htiles">${MY.cats?'':`<button class="htile hmynew" id="mynew"><span class="pl">＋</span><b>내 코스</b><small>만들기</small></button>`}${act.map(s=>`<button class="htile${s===MY?' hmy':''}" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s.cats.length}${s===MY?'개 코스':'분류'}</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit&&s!==MY?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
- <div class="hsec"><h3>${S.name}</h3><span>${S===MY?S.cats.length+'개 코스':S.cats.length+'개 분류'} · 카드를 누르면 운동 목록 · 시작 ›은 바로 시작</span></div>
+ <div class="htiles${hedit?' editing':''}" id="htiles">${MY.cats?'':`<button class="htile hmynew" id="mynew"><span class="pl">＋</span><b>내 코스</b><small>만들기</small></button>`}${act.map(s=>`<button class="htile${s===MY?' hmy':''}" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s===MY?(myN()?myN()+'개 코스':'즐겨찾기'):s.cats.length+'분류'}</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit&&s!==MY?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
+ <div class="hsec"><h3>${S.name}</h3><span>${S===MY?myN()+'개 코스'+(favs().length?' · 즐겨찾기 '+favs().length+'개':''):S.cats.length+'개 분류'} · 카드를 누르면 운동 목록 · 시작 ›은 바로 시작</span></div>
  <div class="hgrid">${S.cats.map((c,ci)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
   return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${S.cats.length}</small></span><div class="hn"><div class="hl"><b>${c.name}</b>${c.com?'<i class="cm">공통</i>':''}</div><small>${c.ex.length}개 · 약 ${catMin([c])}분</small></div></div>
   <div class="hth">${c.ex.slice(0,4).map(id=>`<figure><div class="tb">${thumb(id)}</div><figcaption>${X[id].name}</figcaption></figure>`).join('')}</div>
@@ -1264,13 +1283,13 @@ addEventListener('popstate',e=>{const o=e.state;
 /* 내 코스 만들기·편집 */
 let ED=null;
 const ALLEX=()=>{const o=[];SP.forEach(x=>{if(x===MY||!x.cats)return;x.cats.forEach(c=>c.ex.forEach(id=>{if(!o.includes(id))o.push(id)}))});return o};
-function edOpen(id){const c=id&&MY.cats&&MY.cats.find(x=>x.id===id);ED={id:c?c.id:null,name:c?c.name:'',ex:c?[...c.ex]:[],tab:LOG.length?'mine':'cat',sp:(SP.find(x=>x!==MY&&x.cats&&vis(x))||{}).id,q:'',dirty:0};go('edit')}
+function edOpen(id){const c=id&&MY.cats&&MY.cats.find(x=>x.id===id);ED={id:c?c.id:null,name:c?c.name:'',ex:c?[...c.ex]:[],tab:favs().length?'fav':LOG.length?'mine':'cat',sp:(SP.find(x=>x!==MY&&x.cats&&vis(x))||{}).id,q:'',dirty:0};go('edit')}
 const edEsc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function renderEdit(){if(!ED){view='home';return renderHome()}
  $('home').innerHTML=`<div class="lhd"><button class="lback" id="lback" aria-label="뒤로">‹</button><h2><small>내 코스</small>${ED.id?'코스 편집':'새 코스 만들기'}</h2></div>
  <label class="ename">코스 이름<input id="edName" maxlength="20" placeholder="예: 출근 전 10분, 야구 전날" value="${edEsc(ED.name)}"></label>
  <h3 class="esub" id="eSub"></h3><div class="epick" id="ePick"></div>
- <div class="etabs" role="tablist"><button data-etab="mine">내가 했던 운동</button><button data-etab="cat">분류에서 찾기</button><button data-etab="find">이름 검색</button></div>
+ <div class="etabs" role="tablist">${favs().length?'<button data-etab="fav">★ 즐겨찾기</button>':''}<button data-etab="mine">내가 했던 운동</button><button data-etab="cat">분류에서 찾기</button><button data-etab="find">이름 검색</button></div>
  <div id="eBody"></div>
  <p class="emsg" id="eMsg"></p>
  <div class="esave">${ED.id?'<button id="edelc">삭제</button>':''}<button id="esave">${ED.id?'저장':'코스 만들기'}</button></div>`;
@@ -1282,7 +1301,8 @@ function edPick(){const P=$('ePick');if(!P)return;const n=ED.ex.length;
  P.innerHTML=n?ED.ex.map((id,i)=>`<div class="eit"><span class="lno">${i+1}</span><span class="tb">${thumb(id)}</span><b>${X[id].name}</b><button data-emv="${i}|-1" aria-label="위로"${i?'':' disabled'}>↑</button><button data-emv="${i}|1" aria-label="아래로"${i<n-1?'':' disabled'}>↓</button><button class="ex" data-edel="${i}" aria-label="빼기">✕</button></div>`).join(''):'<p class="empty">아래에서 운동을 골라 ＋ 담기를 누르세요. 같은 운동을 여러 번 담을 수도 있어요.</p>'}
 function edRow(id,extra){const e=exOf(id),c=ED.ex.filter(x=>x===id).length;return`<button class="erow${c?' in':''}" data-eadd="${id}"><span class="tb">${thumb(id)}</span><span class="n"><b>${e.name}</b><small>${extra||e.target}</small></span><span class="ad">${c?'담음 ×'+c+' ＋':'＋ 담기'}</span></button>`}
 function edBody(){const B=$('eBody');if(!B)return;document.querySelectorAll('[data-etab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.etab===ED.tab));
- if(ED.tab==='mine'){const m={};LOG.forEach(e=>{if(!X[e.id])return;const o=m[e.id]||(m[e.id]={n:0,t:0});o.n++;o.t=Math.max(o.t,e.t)});const ids=Object.keys(m).sort((a,b)=>m[b].t-m[a].t);
+ if(ED.tab==='fav'){const F=favs();B.innerHTML=F.length?`<div class="eres">${F.map(id=>edRow(id)).join('')}</div>`:'<p style="color:var(--mute)">즐겨찾기한 운동이 없어요.</p>'}
+ else if(ED.tab==='mine'){const m={};LOG.forEach(e=>{if(!X[e.id])return;const o=m[e.id]||(m[e.id]={n:0,t:0});o.n++;o.t=Math.max(o.t,e.t)});const ids=Object.keys(m).sort((a,b)=>m[b].t-m[a].t);
   B.innerHTML=ids.length?`<div class="eres">${ids.map(id=>edRow(id,`기록 ${m[id].n}회 · 최근 ${new Date(m[id].t).getMonth()+1}/${new Date(m[id].t).getDate()}`)).join('')}</div>`:'<p class="mut" style="color:var(--mute)">아직 기록된 운동이 없어요. 분류에서 찾기나 이름 검색을 이용하세요.</p>'}
  else if(ED.tab==='cat'){const L=SP.filter(x=>x!==MY&&x.cats&&vis(x)),S=L.find(x=>x.id===ED.sp)||L[0];
   B.innerHTML=`<div class="esps">${L.map(x=>`<button data-esp="${x.id}" aria-pressed="${x===S}">${x.name}</button>`).join('')}</div>${S?S.cats.map((c,ci)=>`<div class="ecat">${ci+1}. ${c.name}</div><div class="eres">${c.ex.map(id=>edRow(id)).join('')}</div>`).join(''):''}`}
@@ -1298,13 +1318,27 @@ function edSave(){const nm=(ED.name||'').trim();if(!ED.ex.length){edMsg('운동�
 function edDelete(){if(!ED.id||!confirm('이 코스를 삭제할까요? 되돌릴 수 없어요.'))return;
  const L=(store.get('hc-my',[])||[]).filter(x=>x.id!==ED.id);store.set('hc-my',L);myLoad();if(!MY.cats)hsel=null;ED.dirty=0;
  if(history.state&&history.state.d)history.back();else setView('home')}
-function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C){view='home';return renderHome()}
- const ci=S.cats.indexOf(C)+1,d=C.ex.filter(id=>done.includes(id)).length;
- $('home').innerHTML=`<div class="lhd"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button><h2><small>${S.name} · ${ci}/${S.cats.length}</small>${C.name}${C.com?' <i class="cm" style="font-size:12px;vertical-align:4px">공통</i>':''}</h2>${S===MY?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
+let SEL=null,SADD=false,LMSG='',lpSkip=false;
+function favToggle(id){let F=store.get('hc-fav',[])||[];F=F.includes(id)?F.filter(x=>x!==id):F.concat(id);store.set('hc-fav',F);myLoad();myFront()}
+function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C){view='home';SEL=null;return renderHome()}
+ const ci=S.cats.indexOf(C)+1,d=C.ex.filter(id=>done.includes(id)).length,F=favs(),my=(MY.cats||[]).filter(c=>!c.fav);
+ $('home').innerHTML=`<div class="lhd"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button><h2><small>${S.name} · ${ci}/${S.cats.length}</small>${C.name}${C.com?' <i class="cm" style="font-size:12px;vertical-align:4px">공통</i>':''}</h2>${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
  <p class="lmeta">${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>
- <button class="lall" data-lst="${S.id}|${C.id}|0">처음부터 시작 ›</button>
- <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id);return`<button class="lrow${dn?' dn':''}" data-lst="${S.id}|${C.id}|${i}"><span class="lno">${ci}-${i+1}</span><span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span><span class="lr">${dn?'<span class="dk" aria-label="오늘 완료">✓ 완료</span>':''}<span class="lgo">선택 ›</span></span></button>`}).join('')}</div>`}
-function setView(v){if(v!=='home')hedit=false;view=v;const hv=v==='home'||v==='list'||v==='edit';document.body.classList.toggle('v-home',hv);if(hv){renderHome();$('home').scrollTop=0}else requestAnimationFrame(spScroll)}
+ ${LMSG?`<p class="lmsg">${LMSG}</p>`:''}
+ ${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">처음부터 시작 ›</button>`}
+ ${C.fav&&!SEL?'<button class="lmk" id="lpick">✓ 골라서 내 코스 만들기</button>':''}
+ ${SEL?'<p class="lhint">담을 운동을 눌러 체크하세요</p>':'<p class="lhint">☆ 누르면 즐겨찾기 · 운동을 꾹 누르면 여러 개 골라 내 코스에 담기</p>'}
+ <div class="llist">${C.ex.map((id,i)=>{const e=exOf(id),dn=done.includes(id),on=SEL&&SEL.has(i),fv=F.includes(id);return`<button class="lrow${dn&&!SEL?' dn':''}${on?' sel':''}" data-lst="${S.id}|${C.id}|${i}" data-li="${i}">${SEL?`<span class="lck">${on?'✓':''}</span>`:`<span class="lno">${ci}-${i+1}</span>`}<span class="tb">${thumb(id)}</span><span class="ln"><b>${e.name}</b><small>${e.target}</small><small>${e.sets}세트 · ${e.sec?e.sec+'초':e.reps+'회'}${e.side?' · 좌우':''}${e.rest?' · 휴식 '+e.rest+'초':''}</small></span>${SEL?'':`<span class="lfv${fv?' on':''}" data-fav="${id}" role="button" aria-pressed="${fv}" aria-label="즐겨찾기">${fv?'★':'☆'}</span><span class="lr">${dn?'<span class="dk" aria-label="오늘 완료">✓ 완료</span>':''}<span class="lgo">선택 ›</span></span>`}</button>`}).join('')}</div>
+ ${SEL?`<div class="lsel"><div class="row"><b>${SEL.size}개 선택</b><button id="lscancel">취소</button><button class="pri" id="lsadd"${SEL.size?'':' disabled'}>내 코스에 담기</button></div>${SADD&&SEL.size?`<div class="opts">${my.map(c=>`<button data-sadd="${c.id}">${edEsc(c.name)}에 담기</button>`).join('')}<button data-sadd="new">＋ 새 코스 만들기</button></div>`:''}</div>`:''}`;
+ const Lw=$('home').querySelector('.llist');let tm=null;
+ Lw.addEventListener('pointerdown',e=>{const r=e.target.closest('.lrow');if(!r||SEL||e.target.closest('[data-fav]'))return;clearTimeout(tm);tm=setTimeout(()=>{lpSkip=true;setTimeout(()=>lpSkip=false,450);SEL=new Set([+r.dataset.li]);SADD=false;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}renderList()},520)});
+ ['pointerup','pointercancel','pointerleave','pointermove'].forEach(t=>Lw.addEventListener(t,e=>{if(t==='pointermove'&&Math.abs(e.movementY||0)<3&&Math.abs(e.movementX||0)<3)return;clearTimeout(tm)}));
+ Lw.addEventListener('contextmenu',e=>e.preventDefault())}
+function selAdd(to){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C||!SEL)return;const ids=[...SEL].sort((a,b)=>a-b).map(i=>C.ex[i]);
+ if(to==='new'){SEL=null;SADD=false;ED={id:null,name:'',ex:ids,tab:'cat',sp:(SP.find(x=>x!==MY&&x.cats&&vis(x))||{}).id,q:'',dirty:1};go('edit');return}
+ const L=store.get('hc-my',[])||[],c=L.find(x=>x.id===to);if(!c)return;c.ex=c.ex.concat(ids);store.set('hc-my',L);myLoad();myFront();SEL=null;SADD=false;LMSG=`'${edEsc(c.name)}'에 ${ids.length}개를 담았어요`;renderList();setTimeout(()=>{LMSG='';if(view==='list')renderList()},2600)}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(!f)return;e.stopPropagation();e.preventDefault();favToggle(f.dataset.fav);if(view==='list')renderList()},true);
+function setView(v){if(v!=='home')hedit=false;if(v!=='list'){SEL=null;SADD=false}view=v;const hv=v==='home'||v==='list'||v==='edit';document.body.classList.toggle('v-home',hv);if(hv){renderHome();$('home').scrollTop=0}else requestAnimationFrame(spScroll)}
 choose(st.s,st.c);
 setView('home');
 wakeReq();
@@ -1312,7 +1346,7 @@ requestAnimationFrame(frame);
 /* ===== Google 드라이브 동기화: 각자 본인 구글 드라이브의 '앱 전용 폴더'에 저장 (별도 서버·DB 없음) ===== */
 const G_CLIENT='757586421768-q0g358jg5lv0mntn8oga8b3d10d2mrji.apps.googleusercontent.com',G_SCOPE='https://www.googleapis.com/auth/drive.appdata openid email';
 const G_DRV='https://www.googleapis.com/drive/v3/files',G_UP='https://www.googleapis.com/upload/drive/v3/files',G_FILE='hometraining-sync.json';
-const PREF_KEYS=['hc-cfg','hc-dose','hc-order','hc-hidden','hc-my'];
+const PREF_KEYS=['hc-cfg','hc-dose','hc-order','hc-hidden','hc-my','hc-fav'];
 const SY={tok:null,exp:0,tc:null,gl:null,cb:null,eb:null,mail:store.get('hc-drive-mail',''),st:'off',msg:'',note:'',last:store.get('hc-sync-last',0),busy:false,rerun:false,pt:null,gest:false};
 const syncOn=()=>!!store.get('hc-drive-on',0);
 const clean=o=>JSON.parse(JSON.stringify(o));

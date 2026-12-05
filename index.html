@@ -392,6 +392,8 @@ body:not(.v-home) .home{display:none}
  .dose small{font-size:15px}.dose strong{font-size:36px}
 }
 @media(min-height:560px) and (min-width:700px) and (min-aspect-ratio:4/5){.main{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+#ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-70px);z-index:60;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none;opacity:0;white-space:nowrap}
+#ptr.on{opacity:1}#ptr.go{background:#c2410c;color:#fff}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -698,7 +700,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.0.4';
+const APP_VER='1.1.0';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -707,6 +709,24 @@ const verUI=()=>{const e=document.getElementById('ver');if(e){e.innerHTML=verHtm
 /* 운동 이름+태그: 한 줄에 들어가도록 ①이름 글자를 조금 줄이고 ②그래도 안 되면 '준비물 ·' 글자를 생략하고, 그래도 안 되는 아주 좁은 화면에서만 두 줄 */
 function nmFit(){const i=document.getElementById('info'),nm=i&&i.querySelector('.nm'),h=nm&&nm.querySelector('h2');if(!h)return;h.style.fontSize='';nm.classList.add('one');nm.classList.remove('np');const base=parseFloat(getComputedStyle(h).fontSize),ov=()=>nm.scrollWidth>nm.clientWidth+.5,shrink=m=>{let f=parseFloat(h.style.fontSize)||base;while(ov()&&f>m){f-=.5;h.style.fontSize=f+'px'}return !ov()};if(shrink(Math.max(19,base*.86)))return;h.style.fontSize='';nm.classList.add('np');if(shrink(Math.max(16,base*.73)))return;nm.classList.remove('one','np');h.style.fontSize=''}
 {const inf=document.getElementById('info');if(inf)new MutationObserver(nmFit).observe(inf,{childList:true});addEventListener('resize',nmFit);addEventListener('orientationchange',()=>setTimeout(nmFit,200));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(nmFit)}
+/* 당겨서 새로고침: 짧게 = 기록 동기화(구글 연동), 길게 = 앱 전체 새로고침 */
+{const el=document.createElement('div');el.id='ptr';el.setAttribute('role','status');document.body.appendChild(el);
+const SHORT=80,LONG=260;let y0=0,x0=0,dy=0,on=false,busy=false;
+const busyWork=()=>typeof T!=='undefined'&&T&&T.i>=0&&!T.done;
+const scr=n=>{while(n&&n!==document.body&&n.nodeType===1){const o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+1)return n;n=n.parentElement}return null};
+const msg=(t,go)=>{el.textContent=t;el.classList.add('on');el.classList.toggle('go',!!go)};
+const hide=()=>{el.classList.remove('on','go');el.style.transform=''};
+addEventListener('touchstart',e=>{on=false;dy=0;if(busy||e.touches.length!==1)return;const t=e.target;if(t.closest&&t.closest('.sheet,.modal,[role=dialog],input,textarea,select'))return;const sc=scr(t);if(sc&&sc.scrollTop>0)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;on=true},{passive:true});
+addEventListener('touchmove',e=>{if(!on)return;const d=e.touches[0].clientY-y0,h=Math.abs(e.touches[0].clientX-x0);if(d<=0||h>d){if(d<=0&&dy===0)on=false;return}dy=d;if(e.cancelable)e.preventDefault();
+ const p=Math.min(dy,LONG+40)*.45;el.style.transform=`translate(-50%,${p-70+40}px)`;
+ if(dy>=LONG)msg('놓으면 앱 새로고침',1);else if(dy>=SHORT)msg(syncOn()?'놓으면 기록 동기화':'놓으면 화면 갱신');else msg('↓ 계속 당기세요')},{passive:false});
+const end=async()=>{if(!on)return;on=false;const d=dy;dy=0;
+ if(d>=LONG){if(busyWork()){msg('운동 중에는 새로고침하지 않아요');setTimeout(hide,1400);return}msg('앱 새로고침 중…',1);setTimeout(()=>location.reload(),150);return}
+ if(d>=SHORT){busy=true;el.style.transform='translate(-50%,40px)';msg(syncOn()?'동기화 중…':'화면 갱신');
+  try{if(syncOn())await syncNow();if(typeof view!=='undefined'&&view==='home')renderHome();verCheck()}catch(_){}
+  msg(syncOn()&&SY.st==='on'?'동기화 완료':syncOn()?'동기화 실패':'화면 갱신 완료');setTimeout(()=>{hide();busy=false},1100);return}
+ hide()};
+addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',()=>{on=false;dy=0;hide()},{passive:true})}
 {const hm=document.getElementById('home');if(hm)new MutationObserver(verFit).observe(hm,{childList:true});addEventListener('resize',verFit);addEventListener('orientationchange',()=>setTimeout(verFit,200));addEventListener('load',verFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(verFit)}
 async function verCheck(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER='([^']+)'/);if(!m)return;VER.latest=m[1];VER.st=m[1]===APP_VER?'ok':'new';verUI()}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('#verUp'))location.replace(location.pathname+'?v='+encodeURIComponent(VER.latest))});

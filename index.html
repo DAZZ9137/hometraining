@@ -498,9 +498,10 @@ body:not(.v-home) .home{display:none}
 @media(min-width:600px){.lbar .lall{min-height:44px;font-size:16px;padding:0 18px}.lhd2 .lcats button{min-height:42px!important;font-size:15px!important}}
 :root[data-theme=dark] .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}}
-.lsps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 8px;padding:2px;position:relative}.lsps::-webkit-scrollbar{display:none}
-.lsps button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:var(--mute);font-weight:800;font-size:14.5px;white-space:nowrap}
-.lsps button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.lsps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 8px;padding:2px;position:relative}.lsps::-webkit-scrollbar{display:none}
+.lsps button{flex:none;min-height:36px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px;white-space:nowrap}
+.lsps button[aria-current=true]{background:linear-gradient(155deg,#55575c,#323438);border-color:#323438;color:#fff}
+:root[data-theme=dark] .lsps button[aria-current=true]{border-color:#77797e}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lsps button[aria-current=true]{border-color:#77797e}}
 @media(min-width:600px){.lsps button{min-height:40px;font-size:16px;padding:0 14px}}
 </style></head><body>
 <div class="app">

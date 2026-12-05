@@ -313,9 +313,9 @@ body:not(.v-home) .home{display:none}
 .hth figure{margin:0;min-width:0}
 .hth .tb{aspect-ratio:1/1;border-radius:7px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 14px,var(--grass2) 14px 28px)}
 .hth .tb svg{width:100%;height:100%;display:block}
-.hth figcaption{font-size:10px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.hth figcaption{font-size:10px;line-height:1.25;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);min-height:2.5em}
 .hcf{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
-.hcf span{white-space:nowrap}.hct small .cm{font-style:normal;font-weight:700;color:#fff;background:#7a5bd1;border-radius:4px;padding:0 4px}
+.hcf span{white-space:nowrap}.hct .hn{min-width:0;flex:1}.hct .hl{display:flex;align-items:center;gap:6px;min-width:0}.hct .hl b{min-width:0}.hct .cm{flex:none;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#7a5bd1;border-radius:5px;padding:1px 6px}
 .hcf .go{font-size:14px;font-weight:800;color:var(--clayt)}
 .hcf .bar{flex:0 1 90px;height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin:0 8px}.hcf .bar i{display:block;height:100%;background:var(--grass)}
 .sports .homebtn{font-size:18px;padding:0 14px}
@@ -698,7 +698,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.0.3';
+const APP_VER='1.0.4';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1098,7 +1098,7 @@ function renderHome(){const act=SP.filter(s=>s.cats&&vis(s)),soon=SP.filter(s=>!
  <div class="htiles${hedit?' editing':''}" id="htiles">${act.map(s=>`<button class="htile" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s.cats.length}분류</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
  <div class="hsec"><h3>${S.name}</h3><span>${S.cats.length}개 분류 · 운동 순서대로 · 누르면 바로 시작</span></div>
  <div class="hgrid">${S.cats.map((c,ci)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
-  return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${S.cats.length}</small></span><div><b>${c.name}</b><small>${c.com?'<i class="cm">공통</i> ':''}${c.ex.length}개 · 약 ${catMin([c])}분 · ${c.sub}</small></div></div>
+  return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${S.cats.length}</small></span><div class="hn"><div class="hl"><b>${c.name}</b>${c.com?'<i class="cm">공통</i>':''}</div><small>${c.ex.length}개 · 약 ${catMin([c])}분</small></div></div>
   <div class="hth">${c.ex.slice(0,4).map(id=>`<figure><div class="tb">${thumb(id)}</div><figcaption>${X[id].name}</figcaption></figure>`).join('')}</div>
   <div class="hcf"><span>오늘 ${d}/${c.ex.length}</span><span class="bar"><i style="width:${d/c.ex.length*100}%"></i></span><span class="go">시작 ›</span></div></button>`}).join('')}</div>`}
 /* 홈 종목 타일 드래그: 길게 누르거나 '⇄ 순서' */

@@ -462,6 +462,14 @@ body:not(.v-home) .home{display:none}
 .lcats button small{font-weight:600;color:var(--mute);font-size:12.5px}
 .lcats button[aria-current=true]{background:var(--clayt);border-color:var(--clayt);color:#fff}.lcats button[aria-current=true] i{background:rgba(255,255,255,.25);color:#fff}.lcats button[aria-current=true] small{color:#ffe3d6}
 .lno2{display:inline-grid;place-items:center;min-width:44px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font:800 16px "Barlow Condensed",sans-serif;padding:0 6px;margin-right:8px;vertical-align:4px}
+.htile.hfav{background:linear-gradient(155deg,#66798a,#41505d)!important;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;padding:8px 10px!important}
+.htile.hfav .fs{position:absolute;right:6px;bottom:2px;font-size:clamp(40px,7vw,62px);line-height:1;color:#f5bd1f}
+.htile.hfav .fpics{display:flex;gap:4px}.htile.hfav .fpics i{flex:none;width:clamp(24px,4.2vw,40px);height:clamp(24px,4.2vw,40px);border-radius:7px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 8px,var(--grass2) 8px 16px);box-shadow:0 0 0 1.5px #fff}
+.htile.hfav .fpics svg{position:static!important;width:100%!important;height:100%!important;display:block;opacity:1}
+.htile.hfav .ftx{position:relative;display:flex;flex-direction:column}.htile.hfav b{color:#fff;text-shadow:none;font-size:clamp(15px,2.2vw,19px)}.htile.hfav small{color:#dfe5ea;font-weight:700;opacity:1}
+.htile.hmy{outline:0!important;background:linear-gradient(155deg,#55698a,#33445e)!important}.htile.hmy[aria-pressed=true]{outline:3px solid var(--clay)!important}
+:root[data-theme=dark] .htile.hfav,:root[data-theme=dark] .htile.hmy{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .htile.hfav,:root:not([data-theme=light]) .htile.hmy{box-shadow:0 0 0 1px rgba(255,255,255,.18)}}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -861,7 +869,7 @@ applyTheme();
 {const O=store.get('hc-order',null);if(Array.isArray(O))SP.sort((a,b)=>{const base=SP.map(s=>s.id),ix=id=>{const k=O.indexOf(id);return k>=0?k:50+base.indexOf(id)};return ix(a.id)-ix(b.id)})}
 /* 내 코스: 사용자가 고른 운동으로 만든 코스 (hc-my, 구글 동기화 포함). 항상 대분류 맨 앞 */
 const MY={id:'my',name:'내 코스',my:1,cats:null,soon:true};
-function myLoad(){const L=(store.get('hc-my',[])||[]).filter(c=>c&&c.id&&Array.isArray(c.ex)).map(c=>({id:c.id,name:c.name||'내 코스',sub:'',ex:c.ex.filter(id=>X[id])})).filter(c=>c.ex.length);const F=favs();if(F.length)L.unshift({id:'fav',name:'★ 즐겨찾기',sub:'별표한 운동',fav:1,ex:F});MY.cats=L.length?L:null;MY.soon=!L.length}
+function myLoad(){const L=(store.get('hc-my',[])||[]).filter(c=>c&&c.id&&Array.isArray(c.ex)).map(c=>({id:c.id,name:c.name||'내 코스',sub:'',ex:c.ex.filter(id=>X[id])})).filter(c=>c.ex.length);const F=favs();if(F.length)L.unshift({id:'fav',name:'★ 즐겨찾기',sub:'별표한 운동',fav:1,ex:F});MY.cats=L.length?L:null;MY.soon=!L.some(c=>!c.fav)}
 const favs=()=>(store.get('hc-fav',[])||[]).filter(id=>X[id]);
 const myN=()=>MY.cats?MY.cats.filter(c=>!c.fav).length:0;
 const myFront=()=>{const i=SP.indexOf(MY);if(i>0){SP.splice(i,1);SP.unshift(MY)}};
@@ -1122,6 +1130,7 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='edelc')edDelete();
  else if(b.dataset.lst){if(lpSkip){lpSkip=false;return}if(SEL&&b.dataset.li!=null){const k=+b.dataset.li;SEL.has(k)?SEL.delete(k):SEL.add(k);renderList();return}const[s_,c_,i_]=b.dataset.lst.split('|');st.i=+i_;choose(s_,c_);go('work')}
  else if(b.dataset.lcat){LS=[LS[0],b.dataset.lcat];try{const o=history.state||{};history.replaceState({...o,v:'list',s:LS[0],c:LS[1]},'')}catch(_){}renderList();$('home').scrollTop=0}
+ else if(b.id==='favgo'){LS=['my','fav'];go('list')}
  else if(b.id==='lpick'){const C=MY.cats&&MY.cats.find(c=>c.fav);SEL=new Set(C?C.ex.map((_,i)=>i):[]);SADD=false;renderList()}
  else if(b.id==='lscancel'){SEL=null;SADD=false;renderList()}
  else if(b.id==='lsadd'){const my=(MY.cats||[]).filter(c=>!c.fav);if(!my.length)selAdd('new');else{SADD=!SADD;renderList()}}
@@ -1259,10 +1268,10 @@ function renderHome(){if(view==='list')return renderList();if(view==='edit')retu
   if(RC&&fresh&&!allDone){const i=Math.min(st.i,RC.ex.length-1),id=RC.ex[i],d=RC.ex.filter(x=>done.includes(x)).length;
    res=`<div class="hresw"><button class="hres" id="resume"><span class="tb">${thumb(id)}</span><div><small>이어하기</small><b>${RS.name} · ${RC.name}</b><span>${i+1}/${RC.ex.length} ${X[id].name} · 오늘 ${d}/${RC.ex.length} 완료</span></div><span class="go">계속 ›</span></button><button class="hx" id="resx" aria-label="이어하기 닫기">✕</button></div>`}}
  $('home').innerHTML=`<div class="hhead"><h2>${hedit?'종목 순서 바꾸기':'어떤 운동을 할까요?'}</h2><div class="ver" id="ver">${verHtml()}</div><span class="hbtns"><button id="hord" class="${hedit?'on':''}">${hedit?'완료':'⇄ 순서'}</button><button id="logbtnH">📊 기록</button><button id="setbtnH">⚙ 설정</button></span></div>${hedit?`<p class="hhint">타일을 끌어서 순서 변경 · ✕로 메인에서 숨기기${HIDE.length?` · 숨긴 종목 ${HIDE.length}개는 설정에서 다시 표시`:''}</p>`:''}${res}
- <div class="htiles${hedit?' editing':''}" id="htiles">${MY.cats?'':`<button class="htile hmynew" id="mynew"><span class="pl">＋</span><b>내 코스</b><small>만들기</small></button>`}${act.map(s=>`<button class="htile${s===MY?' hmy':''}" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||s.cats[0].ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s===MY?(myN()?myN()+'개 코스':'즐겨찾기'):s.cats.length+'분류'}</small><small>운동 ${nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit&&s!==MY?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
+ <div class="htiles${hedit?' editing':''}" id="htiles">${(()=>{const F=favs();return F.length?`<button class="htile hfav" id="favgo"><span class="fs">★</span><span class="fpics">${F.slice(0,3).map(id=>`<i>${thumb(id)}</i>`).join('')}</span><span class="ftx"><b>즐겨찾기</b><small>운동 ${F.length}개</small></span></button>`:''})()}${myN()?'':`<button class="htile hmynew" id="mynew"><span class="pl">＋</span><b>내 코스</b><small>만들기</small></button>`}${act.map(s=>`<button class="htile${s===MY?' hmy':''}" data-hs="${s.id}" aria-pressed="${s===S}"><span class="hpic">${thumb(REP[s.id]||(s===MY?(s.cats.find(c=>!c.fav)||s.cats[0]):s.cats[0]).ex[0]).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</span><span class="htx"><b>${s.name}</b><small>${s===MY?(myN()?myN()+'개 코스':'즐겨찾기'):s.cats.length+'분류'}</small><small>운동 ${s===MY?new Set(s.cats.filter(c=>!c.fav).flatMap(c=>c.ex)).size:nEx(s)}개</small></span><span class="hgrip" aria-hidden="true" title="끌어서 순서 변경"><i></i></span>${hedit&&s!==MY?`<span class="hhide" data-hide="${s.id}" role="button" aria-label="${s.name} 숨기기" title="숨기기">✕</span>`:''}</button>`).join('')}</div>
  <div class="hsec"><h3>${S.name}</h3><span>${S===MY?myN()+'개 코스'+(favs().length?' · 즐겨찾기 '+favs().length+'개':''):S.cats.length+'개 분류'} · 카드를 누르면 운동 목록 · 시작 ›은 바로 시작</span></div>
- <div class="hgrid">${S.cats.map((c,ci)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
-  return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${S.cats.length}</small></span><div class="hn"><div class="hl"><b>${c.name}</b>${c.com?'<i class="cm">공통</i>':''}</div><small>${c.ex.length}개 · 약 ${catMin([c])}분</small></div></div>
+ <div class="hgrid">${(S===MY?S.cats.filter(c=>!c.fav):S.cats).map((c,ci,AR)=>{const d=c.ex.filter(id=>done.includes(id)).length,more=c.ex.length-4;
+  return`<button class="hcard" data-hc="${S.id}|${c.id}"><div class="hct"><span class="no">${ci+1}<small>/${AR.length}</small></span><div class="hn"><div class="hl"><b>${c.name}</b>${c.com?'<i class="cm">공통</i>':''}</div><small>${c.ex.length}개 · 약 ${catMin([c])}분</small></div></div>
   <div class="hth">${c.ex.slice(0,4).map(id=>`<figure><div class="tb">${thumb(id)}</div><figcaption>${X[id].name}</figcaption></figure>`).join('')}</div>
   <div class="hcf"><span>오늘 ${d}/${c.ex.length}</span><span class="bar"><i style="width:${d/c.ex.length*100}%"></i></span><span class="go">시작 ›</span></div></button>`}).join('')}${S===MY?`<button class="hcard hnew" id="mynew"><span class="pl">＋</span>새 코스 만들기</button>`:''}</div>`}
 /* 홈 종목 타일 드래그: 길게 누르거나 '⇄ 순서' */

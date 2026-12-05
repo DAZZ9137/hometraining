@@ -95,6 +95,7 @@ button:disabled{opacity:.35;cursor:default}
 .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.nm h2{flex:0 1 auto;min-width:0;white-space:nowrap}
 .nm.one.np .pre{display:none}.nm.one{flex-wrap:nowrap;gap:0 6px}.nm.one h2{flex:none}.nm.one .tags{flex-wrap:nowrap;flex:none}.nm.one .tags span{white-space:nowrap}
 @media(max-width:400px){.tags span{font-size:10.5px;padding:2px 5px}.nm.one .tags{gap:4px}}
+@media(max-width:370px){.nm.one{gap:0 5px}.nm.one .tags{gap:3px}.nm.one .tags span{font-size:10px;padding:2px 4px}}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin:0;flex:0 1 auto;min-width:0}
 .tags span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;color:var(--clayt);background:color-mix(in srgb,var(--clay) 13%,transparent)}
 .tags .g{color:var(--ink);background:var(--soft);border:1px solid var(--line)}
@@ -697,14 +698,14 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.0.1';
+const APP_VER='1.0.2';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
 function verFit(){const e=document.getElementById('ver'),h=document.querySelector('.hhead h2');if(!e||!h)return;e.classList.remove('stk');const r=document.createRange();r.selectNodeContents(h);const n=Math.round(r.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight));if(n>1)e.classList.add('stk')}
 const verUI=()=>{const e=document.getElementById('ver');if(e){e.innerHTML=verHtml();verFit()}};
 /* 운동 이름+태그: 한 줄에 들어가도록 ①이름 글자를 조금 줄이고 ②그래도 안 되면 '준비물 ·' 글자를 생략하고, 그래도 안 되는 아주 좁은 화면에서만 두 줄 */
-function nmFit(){const i=document.getElementById('info'),nm=i&&i.querySelector('.nm'),h=nm&&nm.querySelector('h2');if(!h)return;h.style.fontSize='';nm.classList.add('one');nm.classList.remove('np');const base=parseFloat(getComputedStyle(h).fontSize),ov=()=>nm.scrollWidth>nm.clientWidth+.5,shrink=m=>{let f=parseFloat(h.style.fontSize)||base;while(ov()&&f>m){f-=.5;h.style.fontSize=f+'px'}return !ov()};if(shrink(Math.max(19,base*.86)))return;h.style.fontSize='';nm.classList.add('np');if(shrink(Math.max(17,base*.77)))return;nm.classList.remove('one','np');h.style.fontSize=''}
+function nmFit(){const i=document.getElementById('info'),nm=i&&i.querySelector('.nm'),h=nm&&nm.querySelector('h2');if(!h)return;h.style.fontSize='';nm.classList.add('one');nm.classList.remove('np');const base=parseFloat(getComputedStyle(h).fontSize),ov=()=>nm.scrollWidth>nm.clientWidth+.5,shrink=m=>{let f=parseFloat(h.style.fontSize)||base;while(ov()&&f>m){f-=.5;h.style.fontSize=f+'px'}return !ov()};if(shrink(Math.max(19,base*.86)))return;h.style.fontSize='';nm.classList.add('np');if(shrink(Math.max(16,base*.73)))return;nm.classList.remove('one','np');h.style.fontSize=''}
 {const inf=document.getElementById('info');if(inf)new MutationObserver(nmFit).observe(inf,{childList:true});addEventListener('resize',nmFit);addEventListener('orientationchange',()=>setTimeout(nmFit,200));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(nmFit)}
 {const hm=document.getElementById('home');if(hm)new MutationObserver(verFit).observe(hm,{childList:true});addEventListener('resize',verFit);addEventListener('orientationchange',()=>setTimeout(verFit,200));addEventListener('load',verFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(verFit)}
 async function verCheck(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER='([^']+)'/);if(!m)return;VER.latest=m[1];VER.st=m[1]===APP_VER?'ok':'new';verUI()}catch(e){}}
@@ -874,7 +875,7 @@ function setEx(i){
  $('keys').innerHTML=(ex.cap||[]).map((c,k)=>`<button data-k="${ex.ck?ex.ck[k]:k}" aria-pressed="false">${c}</button>`).join('')+`<button class="play" id="play">${paused?'▶ 재생':'❚❚ 멈춤'}</button>`;
  if(paused)pose(0,0);
  $('info').innerHTML=`<div><div class="en">${ex.en}</div><div class="nm"><h2>${ex.name}</h2>
- <div class="tags">${ex.part?`<span class="g">${ex.part}</span>`:''}<span>${ex.target}</span>${ex.eq?`<span class="g"><i class="pre">준비물 · </i>${eqTxt(ex)}</span>`:''}${ex.bt?`<span class="bt">밴드 강도 · ${ex.bt}</span>`:''}</div></div></div>
+ <div class="tags">${ex.part?`<span class="g">${ex.part}</span>`:''}<span>${ex.target}</span>${ex.bt?`<span class="bt">${eqTxt(ex)||'밴드'} (${ex.bt})</span>`:ex.eq?`<span class="g"><i class="pre">준비물 · </i>${eqTxt(ex)}</span>`:''}</div></div></div>
  <div class="dose" id="dose"></div>
  <div class="steps"><div class="tip"><b>주의</b>${ex.tip}</div><p class="why">${ex.why}</p><ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
  <p class="note">그림은 동작 흐름 개략도(측면은 진한 선이 앞쪽 팔·다리, 주황이 주로 쓰는 부위, 옆으로 움직이는 동작은 정면 그림 추가). 통증이 있으면 즉시 중단. 완료 기록은 이 기기 브라우저에만 저장됩니다.</p></div>

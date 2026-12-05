@@ -697,8 +697,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
 const APP_VER='1.0.0';
 const VER={st:'chk',latest:''};
-const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx">${VER.st==='ok'?'<b class="vok">최신</b>':''}<span>v${APP_VER}</span></span>`;
-/* 넓은 화면(제목이 1줄): 최신/UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
+const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
+/* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
 function verFit(){const e=document.getElementById('ver'),h=document.querySelector('.hhead h2');if(!e||!h)return;e.classList.remove('stk');const r=document.createRange();r.selectNodeContents(h);const n=Math.round(r.getBoundingClientRect().height/parseFloat(getComputedStyle(h).lineHeight));if(n>1)e.classList.add('stk')}
 const verUI=()=>{const e=document.getElementById('ver');if(e){e.innerHTML=verHtml();verFit()}};
 {const hm=document.getElementById('home');if(hm)new MutationObserver(verFit).observe(hm,{childList:true});addEventListener('resize',verFit);addEventListener('orientationchange',()=>setTimeout(verFit,200));addEventListener('load',verFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(verFit)}

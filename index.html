@@ -503,6 +503,14 @@ body:not(.v-home) .home{display:none}
 .lsps button[aria-current=true]{background:linear-gradient(155deg,#55575c,#323438);border-color:#323438;color:#fff}
 :root[data-theme=dark] .lsps button[aria-current=true]{border-color:#77797e}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lsps button[aria-current=true]{border-color:#77797e}}
 @media(min-width:600px){.lsps button{min-height:40px;font-size:16px;padding:0 14px}}
+#setm{padding:0!important;background:var(--bg);align-items:stretch!important}
+#setm .sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;padding:0 max(16px,5vw) calc(env(safe-area-inset-bottom) + 24px)}
+#setm .sheet>*{max-width:720px;margin-left:auto;margin-right:auto}
+.shd{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.shd h3{margin:0;font-size:22px;font-weight:900}
+#manm{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column}#manm[hidden]{display:none}
+#manm .shd{padding-left:max(16px,5vw);padding-right:max(16px,5vw);margin:0}
+#manm iframe{flex:1;width:100%;border:0;background:var(--bg)}
 </style></head><body>
 <div class="app">
 <h1 class="sr">홈트 코치</h1><nav class="sports" id="sports" role="tablist" aria-label="종목"></nav>
@@ -524,8 +532,8 @@ body:not(.v-home) .home{display:none}
  <div id="logbody"></div>
  <div class="lfoot"><button class="sbtn" id="logexp">기록 내보내기</button><button class="sclose" id="logclose">닫기</button></div>
 </div></div>
-<div class="modal" id="setm" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT"><button class="mx" aria-label="닫기">✕</button>
- <h3 id="setT">설정</h3><p class="sub">앱을 열 때 적용되는 기본값입니다. 운동 중 켜고 끄기는 타이머 아래 버튼으로 하세요.</p>
+<div class="modal" id="setm" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="shd"><button class="lback" id="setback" aria-label="뒤로">‹</button><h3 id="setT">설정</h3></div><p class="sub">앱을 열 때 적용되는 기본값입니다. 운동 중 켜고 끄기는 타이머 아래 버튼으로 하세요.</p>
+ <div class="srow"><span>사용 매뉴얼<small>주요 기능을 화면과 함께 보기</small></span><button class="sbtn" id="mango">열기 ›</button></div>
  <div class="srow"><span>음성안내<small>앱 시작 시 기본 상태</small></span><div class="seg" data-key="voice"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
  <div class="srow"><span>음성 속도</span><div class="seg" data-key="rate"><button data-v="0.9">느리게</button><button data-v="1.05">보통</button><button data-v="1.25">빠르게</button></div></div>
  <div class="srow"><span>남은 시간 안내<small>"20초 남음, 10초 남음…" 알려주는 간격</small></span><div class="seg" data-key="gap"><button data-v="10">10초</button><button data-v="15">15초</button><button data-v="30">30초</button><button data-v="0">안 함</button></div></div>
@@ -841,7 +849,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.2.3';
+const APP_VER='1.2.4';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1292,8 +1300,12 @@ $('logm').addEventListener('click',e=>{const b=e.target.closest('button');if(e.t
  else if(b.id==='logexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'}));a.download=`홈트기록_${DAY(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('logm').hidden)$('logm').hidden=true});
 
-function openSet(){syncUI();segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setm').querySelector('.sheet').scrollTop=0;$('setclose').focus({preventScroll:true})}
-function closeSet(){$('setm').hidden=true}
+function openSet(){syncUI();segUI();spdUI();hideUI();const r=$('resetdone');r.textContent='초기화';delete r.dataset.arm;$('setm').hidden=false;$('setm').querySelector('.sheet').scrollTop=0;try{history.pushState({...(history.state||{}),v2:'set'},'')}catch(_){}}
+function closeSet(){if($('setm').hidden)return;if(history.state&&history.state.v2==='set')history.back();else $('setm').hidden=true}
+/* 사용 매뉴얼(앱 안에서 보기) */
+function openMan(){let m=$('manm');if(!m){m=document.createElement('div');m.id='manm';m.innerHTML='<div class="shd"><button class="lback" id="manback" aria-label="뒤로">‹</button><h3>사용 매뉴얼</h3></div><iframe title="홈트 코치 사용 매뉴얼" src="manual/?app=1"></iframe>';document.body.appendChild(m)}m.hidden=false;try{history.pushState({...(history.state||{}),v2:'man'},'')}catch(_){}}
+function closeMan(){const m=$('manm');if(!m||m.hidden)return;if(history.state&&history.state.v2==='man')history.back();else m.hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest('#setback,#mango,#manback');if(!b)return;e.stopPropagation();if(b.id==='setback')closeSet();else if(b.id==='mango')openMan();else closeMan()},true);
 $('setm').addEventListener('click',e=>{if(e.target.id==='setm')closeSet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)closeSet()});
 /* 종목 순서 드래그: 길게 누르거나 '순서' 버튼 → 편집 모드 */
@@ -1351,7 +1363,7 @@ let LS=null;
 function go(v){const d=(history.state&&history.state.d||0)+1;try{history.pushState({v,d,pv:view,s:v==='list'?LS[0]:st.s,c:v==='list'?LS[1]:st.c},'')}catch(_){}setView(v)}
 /* 운동 화면 ‹: 운동 목록(소분류)으로 한 단계 위로 */
 function goUp(){const o=history.state;if(o&&o.v==='work'&&o.pv==='list')return history.back();LS=[sp.id,cat.id];try{history.replaceState({v:'list',d:o&&o.d||1,pv:'home',s:LS[0],c:LS[1]},'')}catch(_){}setView('list')}
-addEventListener('popstate',e=>{const o=e.state;
+addEventListener('popstate',e=>{const o=e.state,v2=o&&o.v2,mm=$('manm');if(mm&&!mm.hidden&&v2!=='man'){mm.hidden=true;return}if(!$('setm').hidden&&v2!=='set'&&v2!=='man'){$('setm').hidden=true;return}if(v2)return;
  if(!o||o.v==='home'){setView('home')}else if(o.v==='list'){LS=[o.s,o.c];setView('list')}else if(o.v==='edit'&&ED){setView('edit')}else if(o.v==='work'){choose(o.s,o.c);setView('work')}else setView('home')});
 /* 내 코스 만들기·편집 */
 let ED=null;

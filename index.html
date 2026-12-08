@@ -498,11 +498,12 @@ body:not(.v-home) .home{display:none}
 @media(min-width:600px){.lbar .lall{min-height:44px;font-size:16px;padding:0 18px}.lhd2 .lcats button{min-height:42px!important;font-size:15px!important}}
 :root[data-theme=dark] .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lhd2 .lcats button[aria-current=true]{background:linear-gradient(155deg,#5f5750,#463f3a);border-color:#7a7068}}
-.lsps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 8px;padding:2px;position:relative}.lsps::-webkit-scrollbar{display:none}
+.lsps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 0;flex:1;min-width:0;padding:2px;position:relative}
+.lspw{display:flex;align-items:center;gap:8px;margin-bottom:8px}.lhome{flex:none;display:flex;align-items:center;justify-content:center;width:40px;min-height:36px;padding:0;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px;white-space:nowrap}.lhome svg{width:20px;height:20px}.lspw::after{content:none}.lsps::-webkit-scrollbar{display:none}
 .lsps button{flex:none;min-height:36px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px;white-space:nowrap}
 .lsps button[aria-current=true]{background:linear-gradient(155deg,#55575c,#323438);border-color:#323438;color:#fff}
 :root[data-theme=dark] .lsps button[aria-current=true]{border-color:#77797e}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lsps button[aria-current=true]{border-color:#77797e}}
-@media(min-width:600px){.lsps button{min-height:40px;font-size:16px;padding:0 14px}}
+@media(min-width:600px){.lsps button{min-height:40px;font-size:16px;padding:0 14px}.lhome{min-height:40px;width:44px}}
 #setm{padding:0!important;background:var(--bg);align-items:stretch!important}
 #setm .sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;padding:0 max(16px,5vw) calc(env(safe-area-inset-bottom) + 24px)}
 #setm .sheet>*{max-width:720px;margin-left:auto;margin-right:auto}
@@ -872,7 +873,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.3.1';
+const APP_VER='1.3.2';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1204,7 +1205,8 @@ document.addEventListener('click',ev=>{const hd=ev.target.closest('[data-hide]')
  else if(b.id==='hord'){hedit=!hedit;renderHome()}
  else if(b.dataset.hs){if(hedit)return;hsel=b.dataset.hs;renderHome()}
  else if(b.dataset.hc){const[s_,c_]=b.dataset.hc.split('|');if(ev.target.closest('.go')){st.i=0;choose(s_,c_);go('work')}else{LS=[s_,c_];go('list')}}
- else if(b.id==='lback'){if(view==='list'&&SEL){SEL=null;SADD=false;renderList();return}if(view==='edit'&&ED&&ED.dirty&&!confirm('저장하지 않고 나갈까요?'))return;history.state&&history.state.d?history.back():setView('home')}
+ else if(b.id==='lhome'){hsel=LS[0];SEL=null;SADD=false;const d=history.state&&history.state.d||0;if(d>0)history.go(-d);else setView('home')}
+  else if(b.id==='lback'){if(view==='list'&&SEL){SEL=null;SADD=false;renderList();return}if(view==='edit'&&ED&&ED.dirty&&!confirm('저장하지 않고 나갈까요?'))return;history.state&&history.state.d?history.back():setView('home')}
  else if(b.id==='mynew')edOpen(null);
  else if(b.dataset.myedit)edOpen(b.dataset.myedit);
  else if(b.dataset.etab){ED.tab=b.dataset.etab;edBody()}
@@ -1432,7 +1434,7 @@ let SEL=null,SADD=false,LMSG='',lpSkip=false;
 function favToggle(id){let F=store.get('hc-fav',[])||[];F=F.includes(id)?F.filter(x=>x!==id):F.concat(id);store.set('hc-fav',F);myLoad();myFront()}
 function renderList(){const S=SP.find(x=>x.id===LS[0]&&x.cats),C=S&&S.cats.find(x=>x.id===LS[1]);if(!C){view='home';SEL=null;return renderHome()}
  const ci=S.cats.indexOf(C)+1,d=C.ex.filter(id=>done.includes(id)).length,F=favs(),my=(MY.cats||[]).filter(c=>!c.fav);
- $('home').innerHTML=`${SEL?`<p class="lsp">${S.name}</p>`:`<div class="lsps" id="lsps">${SP.filter(x=>x.cats&&(vis(x)||x===S)).map(x=>`<button data-lsp="${x.id}" aria-current="${x===S}">${x.name}</button>`).join('')}</div>`}<div class="lhd lhd2"><button class="lback" id="lback" aria-label="${S.name} 분류로">‹</button>${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}/${S.cats.length}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:`<h2><span class="lno2">${ci}/${S.cats.length}</span>${C.name}</h2>`}${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
+ $('home').innerHTML=`${SEL?`<p class="lsp">${S.name}</p>`:`<div class="lspw"><button class="lhome" id="lhome" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><div class="lsps" id="lsps">${SP.filter(x=>x.cats&&(vis(x)||x===S)).map(x=>`<button data-lsp="${x.id}" aria-current="${x===S}">${x.name}</button>`).join('')}</div></div>`}<div class="lhd lhd2">${SEL?`<button class="lback" id="lback" aria-label="선택 취소">‹</button>`:''}${S.cats.length>1&&!SEL?`<div class="lcats" id="lcats">${S.cats.map((c,k)=>`<button data-lcat="${c.id}" aria-current="${c===C}"><i>${k+1}/${S.cats.length}</i>${c.name}<small>${c.ex.length}</small></button>`).join('')}</div>`:`<h2><span class="lno2">${ci}/${S.cats.length}</span>${C.name}</h2>`}${S===MY&&!C.fav?`<button class="ledit" data-myedit="${C.id}">✎ 편집</button>`:''}</div>
  <div class="lbar"><p class="lmeta">${C.com?'<i class="cm" style="font-size:11px;vertical-align:1px">공통</i> ':''}${C.ex.length}개 · 약 ${catMin([C])}분${C.sub?' · '+C.sub:''} · 오늘 ${d}/${C.ex.length} 완료</p>${SEL?'':`<button class="lall" data-lst="${S.id}|${C.id}|0">▶ 전체 시작</button>`}</div>
  ${S.note?`<p class="snote">⚠ ${S.note}</p>`:''}${LMSG?`<p class="lmsg">${LMSG}</p>`:''}
  ${C.fav&&!SEL?'<button class="lmk" id="lpick">✓ 골라서 내 코스 만들기</button>':''}

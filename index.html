@@ -775,6 +775,12 @@ const COM_BOSU={id:'bosu',name:'보수볼',sub:'주 2~3회',com:1,ex:['u_su','u_
 const COM_LOOP={id:'loop',name:'루프밴드',sub:'주 2~3회',com:1,ex:['l_sq','l_lw','l_mw','l_br','l_kb','l_ma']};
 const SOON=s=>({id:s[0],name:s[1],soon:s[2]});
 /* 5060건강: 기존 동작을 가볍게 다시 쓰는 복제(세트↓·횟수↓·휴식↑). 별도 id라 다른 종목의 조절값과 섞이지 않음 */
+/* 홈 화면 종목 타일 전용 그림 (운동 목록에는 나오지 않음) */
+X.tl_run={name:'달리기',hl:['legs'],k:[{t:12,ln:[48,-8],lf:[-28,-95],an:[38,128],af:[-42,40]}]};
+X.tl_kick={name:'공 차기',hl:['legs'],sball:{x:44},k:[{x:-8,t:-12,ln:[34,58],lf:[-6,-6],an:[-70,-55],af:[66,88]}]};
+X.tl_ten={name:'테니스',hl:['arms','torso'],deco:(x,F)=>`<path d="M${x+64} ${F} v-56 h12 v56" stroke="#f4f1ea" stroke-width="2.5" fill="none" stroke-opacity=".9"/><path d="M${x+65} ${F-44}h10M${x+65} ${F-32}h10M${x+65} ${F-20}h10M${x+65} ${F-8}h10M${x+70} ${F-54}v54" stroke="#f4f1ea" stroke-width="1" stroke-opacity=".55"/>`,over:(x,F)=>`<path d="M${x+25} ${F-95} L${x+36} ${F-111}" stroke="#24292e" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="${x+45}" cy="${F-125}" rx="11" ry="16" transform="rotate(34 ${x+45} ${F-125})" fill="rgba(244,241,234,.18)" stroke="#f2733a" stroke-width="3.5"/><path d="M${x+37} ${F-130}l15 10M${x+40} ${F-137}l12 8M${x+39} ${F-117}l11-15M${x+45} ${F-113}l9-14" stroke="#f4f1ea" stroke-width=".9" stroke-opacity=".7"/><circle cx="${x+64}" cy="${F-124}" r="7" fill="#e3f23a" stroke="#6b7a12" stroke-width="1.2"/>`,k:[{x:-12,t:6,an:[60,95],un:[.85,.85],ln:[-22,-30],lf:[16,8],af:[-30,10]}]};
+X.tl_park={...X.m_bf,name:'공원기구',deco:(x,F)=>`<rect x="${x+58}" y="${F-64}" width="7" height="64" rx="2" fill="#6b4a2e"/><circle cx="${x+61}" cy="${F-84}" r="22" fill="#2c6b45"/><circle cx="${x+50}" cy="${F-98}" r="15" fill="#327a4f"/>`};
+X.tl_walk={name:'빠르게 걷기',hl:['legs'],k:[{t:5,ln:[24,8],lf:[-20,-34],an:[30,105],af:[-30,20]}]};
 X.v_wpu={name:'벽 푸시업',en:'Wall push-up',target:'가슴·어깨·팔',why:'벽을 짚고 하는 푸시업이라 손목·어깨 부담이 적습니다. 바닥 푸시업이 어려울 때 상체 근력을 기르는 첫 단계입니다.',steps:['벽에서 한 걸음 반 떨어져 서서 어깨 높이로 벽을 짚는다','몸을 일자로 유지한 채 팔꿈치를 굽혀 가슴을 벽에 가까이','벽을 밀며 처음 자세로','벽에서 멀어질수록 어려워진다'],sets:2,reps:10,rest:45,rs:3,tip:'엉덩이가 뒤로 빠지거나 허리가 꺾이지 않게. 손목이 아프면 주먹을 쥐고 짚는다',hl:['arms','torso'],wall:58,cap:['팔 펴기','가슴 가까이'],k:[{x:-10,t:22,ln:[-22,-22],lf:[-22,-22],an:[95,95],af:[95,95]},{x:-2.5,t:30,ln:[-30,-30],lf:[-30,-30],an:[60,149],af:[60,149]}]};
 const VID={};
 [['o_neck'],['s_arm'],['o_cat'],['o_hipf'],['j_abc'],['r_ls'],['o_chsq'],['e_row'],['c_br'],['d_pr'],['h_sp'],['u_su'],['r_calf'],['j_sgb'],['j_wsit'],['k_flam'],['j_eyes'],['u_slb'],['t_split'],['g_ma'],['g_sr'],['r_bk'],['g_bp'],['g_mc'],['c_bd'],['c_db'],['t_er'],['o_wall'],['o_chin'],['o_calf'],['s_ham'],['s_hip'],['o_door'],['o_fig4']].forEach(([b])=>{const e=X[b];if(!e)return;const id='v'+b;X[id]={...e,sets:Math.min(e.sets||1,2),reps:e.reps?Math.max(6,Math.round(e.reps*.8)):e.reps,rest:e.rest?e.rest+15:e.rest};VID[b]=id});
@@ -866,7 +872,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.3.0';
+const APP_VER='1.3.1';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1018,6 +1024,8 @@ function mkFig(el,front,top){const g=c=>el.querySelector('.'+c);
  if(ex.door&&front){const x=f.cx,w=ex.door,c='fill="#e3d2ad" stroke="#8a7550" stroke-width="1.5"';s+=`<rect x="${x-w-10}" y="30" width="10" height="${FL-30}" ${c}/><rect x="${x+w}" y="30" width="10" height="${FL-30}" ${c}/><rect x="${x-w-12}" y="22" width="${2*w+24}" height="9" rx="2" ${c}/>`}
  if(f.bx!==null)s+=`<path d="M${f.bx-28} ${FL} A28 20 0 0 1 ${f.bx+28} ${FL} Z" fill="#4aa3f0" stroke="#f4f1ea" stroke-width="2.5"/><rect x="${f.bx-30}" y="${FL}" width="60" height="4" rx="2" fill="#20262b"/>`;
  if(f.seat){const S=f.seat,x=S.x+f.cx,y=FL-S.h;if(S.h>12)s+=`<rect x="${x-3}" y="${y}" width="8" height="${S.h}" fill="#1c2023"/>`;s+=`<rect x="${x-S.w/2}" y="${y}" width="${S.w}" height="${Math.min(8,S.h)}" rx="3" fill="#24292e" stroke="#f4f1ea" stroke-opacity=".5" stroke-width="1.5"/>`;if(S.back!=null){const bx=x-S.w/2+3;s+=`<line x1="${bx}" y1="${y}" x2="${bx+sn(S.back)*(S.bl||58)}" y2="${y-cs(S.back)*(S.bl||58)}" stroke="#24292e" stroke-width="10" stroke-linecap="round"/>`}}
+ if(ex.deco&&!front)s+=ex.deco(f.cx,FL);
+ if(ex.sball&&!front){const x=f.cx+ex.sball.x;s+=`<circle cx="${x}" cy="${FL-10}" r="10" fill="#f4f1ea" stroke="#24292e" stroke-width="1.5"/><path d="M${x-3.5} ${FL-13}l3.5-2.5 3.5 2.5-1.3 4h-4.4z" fill="#24292e"/>`}
  if(ex.tm&&!front){const x=f.cx;s+=`<rect x="${x-62}" y="${FL-9}" width="122" height="9" rx="4" fill="#24292e" stroke="#f4f1ea" stroke-opacity=".5" stroke-width="1.5"/><line x1="${x+56}" y1="${FL-8}" x2="${x+70}" y2="${FL-92}" stroke="#2b3036" stroke-width="7" stroke-linecap="round"/><rect x="${x+56}" y="${FL-104}" width="30" height="16" rx="4" fill="#111417" stroke="#4aa3f0" stroke-width="2"/>`}
  if(ex.bike&&!front){const x=f.cx+(f.seat?f.seat.x:0),c='stroke="#2b3036" stroke-linecap="round"';s+=`<line x1="${x-12}" y1="${FL}" x2="${x+64}" y2="${FL}" ${c} stroke-width="7"/><line x1="${x+1}" y1="${FL-36}" x2="${x+20}" y2="${FL-26}" ${c} stroke-width="6"/><line x1="${x+20}" y1="${FL-26}" x2="${x+46}" y2="${FL-20}" ${c} stroke-width="6"/><circle cx="${x+46}" cy="${FL-20}" r="17" fill="none" stroke="#2b3036" stroke-width="6"/><line x1="${x+46}" y1="${FL-20}" x2="${x+60}" y2="${FL-96}" ${c} stroke-width="6"/><line x1="${x+53}" y1="${FL-98}" x2="${x+68}" y2="${FL-98}" stroke="#111417" stroke-width="7" stroke-linecap="round"/><circle cx="${x+20}" cy="${FL-26}" r="5" fill="#111417"/>`}
  if(ex.wall!=null&&!front){const x=ex.wall+f.cx;s+=`<rect x="${x-4}" y="8" width="12" height="${FL-8}" rx="2" fill="#e3d2ad" stroke="#8a7550" stroke-width="1.5"/>`}
@@ -1341,10 +1349,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setm').hidden)c
  sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end)}
 /* 홈 화면: 종목 타일 → 분류 카드(운동 썸네일) */
 let view='home',hsel=st.s,resumed=false,hedit=false,hdrag=null,hlp=null;const TH={};
-const REP={mid:'vg_sr',inj:'j_dive',baseball:'h_sw',body:'h_sq',diet:'g_mc',park:'m_lat',posture:'o_open',run:'r_ls',tennis:'t_sv',soccer:'s_nord',boxing:'b_cross',kids:'k_bear',pilates:'pl_teaser',gym:'m_lat'};
+const REP={mid:'tl_walk',inj:'s_nord',baseball:'h_sw',body:'d_row',diet:'l_sq',park:'tl_park',posture:'o_open',run:'tl_run',tennis:'tl_ten',soccer:'tl_kick',boxing:'b_cross',kids:'k_bear',pilates:'pl_teaser',gym:'gy_tm'};
 function thumb(id){if(TH[id])return TH[id];const keep=ex;ex=exOf(id);const d=document.createElement('div');d.innerHTML=figHTML('');
  const f=mkFig(d.firstElementChild,!!ex.fo),K=ex.fo?ex.fk:ex.k,ki=K.length>1?1:0;const B=ex.fo?DFF:DEF;f.draw(mix({...B,...K[ki]},{...B,...K[ki]},0));
- const s=d.querySelector('svg');s.removeAttribute('role');s.setAttribute('aria-hidden','true');ex=keep;return TH[id]=s.outerHTML}
+ const s=d.querySelector('svg');if(ex.over)s.insertAdjacentHTML('beforeend',ex.over(f.cx,FL));s.removeAttribute('role');s.setAttribute('aria-hidden','true');ex=keep;return TH[id]=s.outerHTML}
 function renderHome(){if(view==='list')return renderList();if(view==='edit')return renderEdit();const act=SP.filter(s=>s.cats&&vis(s)),soon=SP.filter(s=>!s.cats&&vis(s)),S=SP.find(s=>s.id===hsel&&s.cats&&vis(s))||act[0];if(!S){$('home').innerHTML='<div class="hhead"><h2>표시할 종목이 없어요</h2><button id="setbtnH">⚙ 설정</button></div><p class="hsoon">설정 → 메인에 표시할 종목에서 다시 켜 주세요.</p>';return}hsel=S.id;
  const nEx=s=>new Set(s.cats.flatMap(c=>c.ex)).size;
  let res='';{const RS=SP.find(s=>s.id===st.s&&s.cats),RC=RS&&RS.cats.find(c=>c.id===st.c);

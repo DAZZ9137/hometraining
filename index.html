@@ -540,7 +540,7 @@ body:not(.v-home) .home{display:none}
  <div class="srow"><span>음성 속도</span><div class="seg" data-key="rate"><button data-v="0.9">느리게</button><button data-v="1.05">보통</button><button data-v="1.25">빠르게</button></div></div>
  <div class="srow"><span>남은 시간 안내<small>"20초 남음, 10초 남음…" 알려주는 간격</small></span><div class="seg" data-key="gap"><button data-v="10">10초</button><button data-v="15">15초</button><button data-v="30">30초</button><button data-v="0">안 함</button></div></div>
  <div class="srow"><span>반복 운동 카운트<small>자동: 그림 속도에 맞춰 횟수를 세어줌</small></span><div class="seg" data-key="rmode"><button data-v="auto">자동</button><button data-v="manual">수동</button></div></div>
- <div class="srow"><span>자동 연속 진행<small>운동이 끝나면 10초 뒤 다음 운동을 자동 시작</small></span><div class="seg" data-key="auto"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
+ <div class="srow"><span>자동 연속 진행<small>운동이 끝나면 바로 다음 운동 화면으로 넘어가고 10초 뒤 자동 시작</small></span><div class="seg" data-key="auto"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
  <div class="srow"><span>반복 속도 기본값<small>1회 기준 시간 배율 (×1.0 = 보통)</small></span><span class="spd"><button id="cfgDn" aria-label="느리게">−</button><b id="cfgSpdV"></b><button id="cfgUp" aria-label="빠르게">+</button></span></div>
  <div class="srow"><span>화면켜짐유지<small>앱 시작 시 기본 상태</small></span><div class="seg" data-key="wake"><button data-v="1">켬</button><button data-v="0">끔</button></div></div>
  <div class="srow"><span>화면 테마</span><div class="seg" data-key="theme"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
@@ -873,7 +873,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.3.2';
+const APP_VER='1.3.3';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1150,21 +1150,22 @@ function adjDose(f,d){if(T&&T.i>=0&&!T.done)return;const[st_,mn,mx]=DSTEP[f],id=
  ex=exOf(id);resetT();renderTop()}
 function beep(f,d){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const segLab=n=>`${n.side?n.side+' ':''}${n.set}세트`;
-function startSeg(i){if(i===0){T.st0=Date.now();setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?('완료. '):'';
- if(!s)say(`${ex.name} 완료${cfg.auto&&cat.ex[st.i+1]?'. 10초 후 '+exOf(cat.ex[st.i+1]).name:''}`);
+function startSeg(i){T.autoAt=0;if(i===0){T.st0=Date.now();setTimeout(doseUI);store.set('hc-resume',{s:st.s,c:st.c,ts:Date.now()})}T.i=i;T.ms=0;T.last=0;const s=T.s[i],pv=T.s[i-1],afterPrep=pv&&pv.k==='prep',repDone=pv&&pv.k==='reps'&&cfg.rmode==='auto'&&repNow()>=ex.reps-.001,pre=pv&&pv.k!=='rest'&&!afterPrep?('완료. '):'';
+ if(!s)say(`${ex.name} 완료${cfg.auto&&cat.ex[st.i+1]?'. 다음은 '+exOf(cat.ex[st.i+1]).name+', 10초 후 시작':''}`);
  else if(s.k==='prep')say(s.sw?`${pre}${s.sw} 준비`:`${ex.name}. ${(ex.prep||5)>5?'기구 세팅':'준비'}`);
  else if(s.k==='work')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else if(s.k==='reps')say(afterPrep?`시작${s.side?'. '+s.side:''}`:`${pre}${s.side?s.side+' ':''}${s.set}세트 시작`);
  else{const nx=T.s[i+1];say(`${pre}휴식 ${s.dur}초${nx&&s.dur<10?'. 다음 '+segLab(nx):''}`)}
- if(!s){T.done=true;setTimeout(doseUI);T.run=false;logAdd();if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);if(cfg.auto&&cat.ex[st.i+1])T.autoAt=Date.now()+10000;drawT();return}
+ if(!s){T.done=true;setTimeout(doseUI);T.run=false;logAdd();if(!done.includes(cat.ex[st.i])){done.push(cat.ex[st.i]);store.set(today,done)}renderStrip();beep(988,.4);if(cfg.auto&&cat.ex[st.i+1]){setEx(st.i+1);T.autoAt=Date.now()+10000;drawT();return}drawT();return}
  if(s.dur){T.left=s.dur*1000;T.end=Date.now()+T.left;T.run=true}else T.run=false;
  if(s.k==='reps'&&cfg.rmode==='auto'){T.rp=0;T.rpAt=Date.now();T.run=true;T.lc=0}
  if(s.k!=='prep')beep(s.k==='rest'?520:880,.18);drawT()}
 /* 건너뛰기: 지금 운동은 완료 기록 없이 넘기고 다음 운동으로 이동. 운동을 진행하던 중이고 '자동 연속 진행'이 켜져 있으면 다음 운동을 바로 시작 */
-function skipEx(){if(st.i>=cat.ex.length-1)return;const run=T.i>=0&&cfg.auto;try{speechSynthesis.cancel()}catch(e){}setEx(st.i+1);if(run)startSeg(0)}
+function skipEx(){if(st.i>=cat.ex.length-1)return;const run=T.i>=0&&cfg.auto,pend=!!T.autoAt;try{speechSynthesis.cancel()}catch(e){}setEx(st.i+1);if(run)startSeg(0);else if(pend){T.autoAt=Date.now()+10000;drawT()}}
 function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
  let lab,val,pg=0;
  if(T.done){const nx=cat.ex[st.i+1];lab=nx?(T.autoAt?`자동 진행 · ${Math.max(0,Math.ceil((T.autoAt-Date.now())/1000))}초 후 ${exOf(nx).name}`:`완료 — 다음: ${exOf(nx).name}`):'이 분류 운동을 모두 마쳤어요';val='완료'}
+ else if(!s&&T.autoAt){lab=`다음 운동 · ${Math.max(0,Math.ceil((T.autoAt-Date.now())/1000))}초 후 자동 시작`;val=ex.sec?fmt(ex.sec)+'초':ex.reps+'회'}
  else if(!s){lab='준비 — 시작을 누르세요';val=ex.sec?fmt(ex.sec)+'초':ex.reps+'회'}
  else{const rem=T.run?T.end-Date.now():T.left;
   if(s.k==='reps'){if(cfg.rmode==='auto'){const r=repNow(),c=Math.min(ex.reps,Math.floor(r));val=`${ex.reps-c}<small>회 남음</small>`;pg=r/ex.reps;lab=`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''} · ${c}/${ex.reps}회 · 1회 ${(repMs()/1000).toFixed(1)}초`}else{lab=`세트 ${s.set}/${ex.sets}${s.side?' · '+s.side:''} · 끝나면 '완료'`;val=ex.reps+'회'}}
@@ -1176,8 +1177,8 @@ function drawT(){if(!$('big'))return;const s=T.s[T.i],big=$('big');
  const fin=T.done?ex.sets:!s?0:s.k==='rest'?s.set:s.set-1;
  $('dots').innerHTML=Array.from({length:ex.sets},(_,i)=>`<i class="${i<fin?'on':''}"></i>`).join('');
  $('skip').textContent=T.done?'↺ 다시':'건너뛰기';$('skip').disabled=!T.done&&st.i>=cat.ex.length-1;$('skip').title=T.done?'이 운동 다시 하기':'이 운동을 넘기고 다음 운동으로';
- $('go').textContent=T.done?(st.i<cat.ex.length-1?(T.autoAt?'바로 시작 ›':'다음 운동 ›'):'완료 · 홈으로'):!s?'시작':s.k==='reps'&&cfg.rmode!=='auto'?'완료':T.run?'일시정지':'계속'}
-setInterval(()=>{if(T&&T.done&&T.autoAt){const n=Math.ceil((T.autoAt-Date.now())/1000);if(n<=0){T.autoAt=0;setEx(st.i+1);startSeg(0)}else{if(n<=3&&n!==T.last){T.last=n;if(voiceOn&&VSUP)say(['','하나','둘','셋'][n]);else beep(660,.08)}drawT()}}},250);
+ $('go').textContent=T.done?(st.i<cat.ex.length-1?(T.autoAt?'바로 시작 ›':'다음 운동 ›'):'완료 · 홈으로'):!s?(T.autoAt?'바로 시작 ›':'시작'):s.k==='reps'&&cfg.rmode!=='auto'?'완료':T.run?'일시정지':'계속'}
+setInterval(()=>{if(T&&T.i<0&&T.autoAt){const n=Math.ceil((T.autoAt-Date.now())/1000);if(!$('big')){T.autoAt=0}else if(n<=0){startSeg(0)}else{if(n<=3&&n!==T.last){T.last=n;if(voiceOn&&VSUP)say(['','하나','둘','셋'][n]);else beep(660,.08)}drawT()}}},250);
 setInterval(()=>{if(!T||!T.run)return;
  {const s=T.s[T.i];if(s&&s.k==='reps'){const r=repNow(),c=Math.floor(r);if(c>T.lc){T.lc=c;const L=ex.reps-c;if(c<ex.reps)say(ex.reps>=6&&L<=3?['','마지막','두 개','세 개 남음'][L]:L===1?'마지막':cnt(c))}if(r>=ex.reps)startSeg(T.i+1);else drawT();return}}
  const rem=T.end-Date.now(),sec=Math.ceil(rem/1000);

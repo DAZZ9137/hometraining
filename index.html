@@ -559,7 +559,7 @@ const SQ=[{an:[90,90],af:[90,90]},{x:-18,t:35,ln:[85,-20],lf:[85,-20],an:[90,90]
 const SPL=[{ln:[30,30],lf:[-30,-30]},{ln:[85,0],lf:[-8,-85]}];
 const HANG={an:[180,180],af:[180,180],ln:[4,0],lf:[4,0]};
 const BENT={x:-6,t:70,ln:[18,-8],lf:[18,-8]};
-const EQ={db:'아령',band:'밴드',loop:'루프밴드',bosu:'보수볼',roller:'폼롤러',bar:'철봉'};
+const EQ={db:'아령',band:'밴드',loop:'루프밴드',bosu:'보수볼',roller:'폼롤러',bar:'철봉',pole:'목봉',kb:'케틀벨'};
 const w=(o,p)=>({...o,...p});
 const X={
 /* ---- 스트레칭 ---- */
@@ -783,19 +783,45 @@ X.tl_ten={name:'테니스',hl:['arms','torso'],deco:(x,F)=>`<path d="M${x+64} ${
 X.tl_park={...X.m_bf,name:'공원기구',deco:(x,F)=>`<rect x="${x+58}" y="${F-64}" width="7" height="64" rx="2" fill="#6b4a2e"/><circle cx="${x+61}" cy="${F-84}" r="22" fill="#2c6b45"/><circle cx="${x+50}" cy="${F-98}" r="15" fill="#327a4f"/>`};
 X.tl_walk={name:'빠르게 걷기',hl:['legs'],k:[{t:5,ln:[24,8],lf:[-20,-34],an:[30,105],af:[-30,20]}]};
 X.v_wpu={name:'벽 푸시업',en:'Wall push-up',target:'가슴·어깨·팔',why:'벽을 짚고 하는 푸시업이라 손목·어깨 부담이 적습니다. 바닥 푸시업이 어려울 때 상체 근력을 기르는 첫 단계입니다.',steps:['벽에서 한 걸음 반 떨어져 서서 어깨 높이로 벽을 짚는다','몸을 일자로 유지한 채 팔꿈치를 굽혀 가슴을 벽에 가까이','벽을 밀며 처음 자세로','벽에서 멀어질수록 어려워진다'],sets:2,reps:10,rest:45,rs:3,tip:'엉덩이가 뒤로 빠지거나 허리가 꺾이지 않게. 손목이 아프면 주먹을 쥐고 짚는다',hl:['arms','torso'],wall:58,cap:['팔 펴기','가슴 가까이'],k:[{x:-10,t:22,ln:[-22,-22],lf:[-22,-22],an:[95,95],af:[95,95]},{x:-2.5,t:30,ln:[-30,-30],lf:[-30,-30],an:[60,149],af:[60,149]}]};
+/* ── 목봉·케틀벨·무릎 푸시업 (v1.4.0) ── */
+const POLE={eq:['pole'],pole:1,bar:24},KBE={eq:['kb']};
+Object.assign(X,{
+po_pass:{...POLE,name:'목봉 어깨 넘기기',en:'Pole shoulder pass-through',target:'어깨 가동성·가슴 앞쪽',why:'긴 봉을 머리 위로 넘기며 굳은 어깨와 가슴 앞쪽을 풀어 송구·스윙 가동범위를 넓힙니다.',steps:['봉을 어깨너비보다 훨씬 넓게 잡고 허벅지 앞에 둔다','팔꿈치를 편 채 봉을 머리 위로 올린다','아프지 않은 범위까지 봉을 머리 뒤로 넘긴다','같은 길로 돌아와 앞으로 내린다'],sets:2,reps:8,rest:20,tempo:1.4,tip:'팔이 굽으면 손 간격을 더 넓게. 억지로 넘기지 않기',hl:['arms','torso'],cap:['앞','머리 위','뒤로 넘기기','머리 위'],
+  k:[{an:[14,14],af:[20,20]},{an:[172,172],af:[178,178]},{t:6,an:[322,322],af:[328,328]},{an:[172,172],af:[178,178]}],
+  fk:[{aL:[30,30],aR:[30,30]},{aL:[158,162],aR:[158,162]},{aL:[44,44],aR:[44,44],t:2},{aL:[158,162],aR:[158,162]}]},
+po_rot:{...POLE,name:'목봉 흉추 회전',en:'Pole thoracic rotation',target:'흉추 회전·몸통 옆 근육',why:'스윙과 투구의 회전을 허리가 아닌 등에서 만들도록, 봉을 어깨에 걸고 가슴을 좌우로 돌립니다.',steps:['봉을 어깨 뒤에 걸고 양손으로 잡는다','엉덩이를 살짝 뒤로 빼고 가슴을 펴 선다','골반은 정면에 두고 가슴만 한쪽으로 돌려 2초 유지','천천히 돌아와 반대쪽도 한다'],sets:2,reps:8,side:1,rest:15,tempo:1.5,tip:'허리가 아니라 가슴이 돌아가는 느낌. 무릎·골반은 움직이지 않기',hl:['torso'],cap:['정면','왼쪽','정면','오른쪽'],
+  k:[{t:14,ln:[8,-4],lf:[8,-4],an:[24,200],af:[24,200]},{t:14,ln:[8,-4],lf:[8,-4],an:[40,150],af:[-40,-150]},{t:14,ln:[8,-4],lf:[8,-4],an:[24,200],af:[24,200]},{t:14,ln:[8,-4],lf:[8,-4],an:[-40,-150],af:[40,150]}],
+  fk:[{aL:[50,-150],aR:[50,-150]},{sw:.45,aL:[40,-135],aR:[62,-165],t:2,bar:0},{aL:[50,-150],aR:[50,-150]},{sw:.45,aL:[62,-165],aR:[40,-135],t:-2}]},
+po_side:{...POLE,...FO([{aL:[160,164],aR:[160,164]},{t:-20,aL:[178,178],aR:[140,148],x:8},{aL:[160,164],aR:[160,164]},{t:20,aL:[140,148],aR:[178,178],x:-8}]),name:'목봉 옆구리 늘리기',en:'Pole overhead side bend',target:'옆구리·광배근·몸통 측면',why:'봉을 머리 위로 들고 옆으로 기울여 스윙 때 쓰는 옆구리와 등 옆 라인을 길게 늘립니다.',steps:['봉을 어깨너비보다 넓게 잡고 머리 위로 올린다','골반은 고정한 채 상체를 한쪽 옆으로 기울인다','옆구리가 늘어나는 느낌에서 2초 유지','천천히 중앙으로 돌아와 반대쪽도 한다'],sets:2,reps:8,side:1,rest:15,tempo:1.5,tip:'앞이나 뒤로 숙이지 말고 벽 사이에 낀 것처럼 옆으로만',hl:['torso','arms'],cap:['중앙','왼쪽','중앙','오른쪽']},
+po_hinge:{...POLE,name:'목봉 굿모닝',en:'Pole good morning',target:'햄스트링·둔근·허리 세움근',why:'엉덩이를 접고 펴는 힙 힌지를 봉으로 연습해 타격·송구 때 허리 대신 엉덩이로 힘을 쓰게 합니다.',steps:['봉을 어깨 뒤쪽 등 위에 걸고 양손으로 잡는다','무릎을 살짝 굽히고 엉덩이를 뒤로 빼며 상체를 숙인다','등이 평평한 상태에서 허벅지 뒤가 당길 때 멈춘다','엉덩이를 앞으로 밀며 일어선다'],sets:2,reps:10,rest:30,tempo:1.5,tip:'등을 둥글게 말지 않는다. 처음엔 맨 봉만 가볍게',hl:['legs','torso'],cap:['선 자세','엉덩이 접기'],
+  k:[{ln:[3,-3],lf:[3,-3],an:[20,200],af:[24,204]},{x:-14,t:70,ln:[14,-8],lf:[14,-8],an:[10,190],af:[14,194]}],fk:[{aL:[50,-150],aR:[50,-150]},{aL:[50,-150],aR:[50,-150],lL:[16,-10],lR:[16,-10],sL:[.88,.93],sR:[.88,.93],hw:1.1}]},
+po_kb:{...POLE,polek:1,bar:30,name:'오금 목봉 등 펴기',en:'Pole behind-knee back stretch',target:'등·허리 세움근·고관절 안쪽·햄스트링',why:'깊이 쪼그려 앉아 봉을 무릎 뒤에 걸고 잡아당기며 등을 곧게 펴, 오래 굽어 있던 등과 고관절을 풀어 줍니다.',steps:['봉을 양 무릎 뒤 오금에 걸치고 깊이 쪼그려 앉는다','양손을 무릎 안쪽으로 넣어 봉을 잡는다','봉을 앞으로 당기며 가슴을 들고 등을 쭉 편다 (엉덩이는 살짝 든다)','2~3초 유지한 뒤 처음 자세로 돌아온다'],sets:2,reps:6,rest:20,tempo:2,tip:'허리를 말지 말고 가슴을 앞으로 내민다. 뒤꿈치가 뜨면 깊이를 줄이고, 무릎이 아프면 중단',hl:['torso','legs'],cap:['깊이 앉기','등 펴기'],
+  k:[{x:-8,t:44,ln:[98,-30],lf:[98,-30],an:[-8,-8],af:[-14,-14]},{x:-4,t:30,ln:[84,-14],lf:[84,-14],an:[-2,-2],af:[-6,-6]}],
+  fk:[{aL:[-4,-6],aR:[-4,-6],uL:[1.4,1.4],uR:[1.4,1.4],lL:[52,-8],lR:[52,-8],sL:[.5,.85],sR:[.5,.85],hw:1.4,h:-6},{aL:[-3,-4],aR:[-3,-4],uL:[1.35,1.35],uR:[1.35,1.35],lL:[46,-6],lR:[46,-6],sL:[.6,.9],sR:[.6,.9],hw:1.4,h:-3}]},
+b_kpu:{name:'무릎 푸시업',en:'Knee push-up',target:'가슴·삼두·코어',why:'벽 푸시업과 일반 푸시업 사이의 단계입니다. 무릎을 대면 체중 부담이 줄어 자세를 지키며 횟수를 늘릴 수 있습니다.',steps:['무릎을 바닥에 대고 손은 어깨보다 약간 넓게 짚는다','머리부터 무릎까지 일직선을 만든다','가슴이 바닥 가까이 내려가게 팔꿈치를 굽힌다','바닥을 밀며 올라온다'],sets:3,reps:10,rest:60,tip:'엉덩이가 먼저 올라오거나 처지지 않게. 12회가 쉬워지면 일반 푸시업으로',hl:['arms','torso'],cap:['위','아래'],k:[{t:55,ln:[-55,-115],lf:[-55,-115]},{t:79,ln:[-79,-125],lf:[-79,-125],an:[-80,61],af:[-80,61]}]},
+kb_gob:{...KBE,kb2:1,name:'케틀벨 고블릿 스쿼트',en:'Kettlebell goblet squat',target:'대퇴사두·둔근·코어',why:'케틀벨을 가슴 앞에 안고 앉으면 상체가 저절로 세워져 스쿼트 자세를 바르게 익히기 좋습니다.',steps:['케틀벨 손잡이 양쪽을 잡고 가슴 앞에 붙인다','발은 어깨너비보다 약간 넓게, 발끝은 살짝 바깥','가슴을 세운 채 엉덩이를 내리며 앉는다','발바닥으로 바닥을 밀며 일어선다'],sets:3,reps:10,rest:60,tempo:1.5,tip:'처음엔 가벼운 무게(4~8kg)로. 무릎이 안쪽으로 모이지 않게',hl:['legs'],cap:['선 자세','앉기'],k:[{an:[8,125],af:[8,125]},{x:-18,t:30,ln:[85,-20],lf:[85,-20],an:[8,125],af:[8,125]}],fk:[{aL:[34,-100],aR:[34,-100]},{aL:[34,-100],aR:[34,-100],lL:[26,-8],lR:[26,-8],sL:[.82,.95],sR:[.82,.95]}]},
+kb_dl:{...KBE,kb2:1,name:'케틀벨 데드리프트',en:'Kettlebell deadlift',target:'햄스트링·둔근·허리 세움근',why:'바닥의 케틀벨을 엉덩이 힘으로 들어 올리는 동작으로 허리를 지키며 힙 힌지를 익힙니다.',steps:['발 사이 바로 앞에 케틀벨을 둔다','엉덩이를 뒤로 빼며 등을 평평하게 숙여 손잡이를 잡는다','가슴을 펴고 엉덩이를 앞으로 밀며 일어선다','같은 길로 천천히 내려놓는다'],sets:3,reps:10,rest:60,tempo:1.6,tip:'등을 둥글게 말지 않는다. 케틀벨은 몸에 붙여서 이동',hl:['legs','torso'],cap:['선 자세','바닥에서 잡기'],k:[{ln:[4,-4],lf:[4,-4],an:[0,0],af:[0,0]},{x:-14,t:68,ln:[32,-26],lf:[32,-26],an:[-6,-6],af:[-6,-6]}],fk:[{aL:[6,-18],aR:[6,-18]},{aL:[6,-18],aR:[6,-18],lL:[22,-10],lR:[22,-10],sL:[.86,.92],sR:[.86,.92]}]},
+kb_row:{...KBE,name:'케틀벨 한 손 로우',en:'Kettlebell one-arm row',target:'광배근·능형근·후면 어깨',why:'한 손으로 당기며 좌우 등 힘의 차이를 맞추고 굽은 어깨를 펴는 근육을 키웁니다.',steps:['한 손으로 케틀벨을 잡고 무릎을 살짝 굽혀 상체를 숙인다','반대 손은 무릎이나 의자를 짚어 허리를 받친다','팔꿈치를 뒤로 당겨 케틀벨을 옆구리까지 올린다','천천히 내린다'],sets:3,reps:10,side:1,rest:60,tempo:1.5,tip:'허리는 평평하게, 몸통이 돌아가지 않게',hl:['arms','torso'],cap:['내림','당기기'],k:[BENT,w(BENT,{an:[-60,0],af:[-60,0]})],fk:[{aL:[6,6],aR:[6,6],lL:[10,-4],lR:[10,-4],sL:[.95,.97],sR:[.95,.97]},{aL:[6,6],aR:[28,-138],lL:[10,-4],lR:[10,-4],sL:[.95,.97],sR:[.95,.97]}]},
+kb_press:{...KBE,name:'케틀벨 한 손 프레스',en:'Kettlebell one-arm press',target:'삼각근·삼두·코어',why:'케틀벨을 어깨에서 머리 위로 밀어 올리며 어깨 힘과 몸통 안정성을 함께 키웁니다.',steps:['케틀벨을 어깨 앞(손목은 곧게)에 올리고 선다','엉덩이와 배에 힘을 주고 몸통을 고정한다','케틀벨을 머리 위로 곧게 밀어 올린다','천천히 어깨로 내린다'],sets:3,reps:8,side:1,rest:60,tempo:1.5,tip:'허리를 젖히지 않는다. 어깨가 불편하면 무게를 낮추거나 쉬기',hl:['arms'],cap:['어깨 위','머리 위'],k:[{an:[10,178],af:[0,0]},{an:[176,178],af:[0,0]}],fk:[{aL:[8,8],aR:[40,-155]},{aL:[8,8],aR:[172,178]}]},
+kb_swing:{...KBE,kb2:1,name:'케틀벨 스윙',en:'Kettlebell swing',target:'둔근·햄스트링·전신 파워',why:'엉덩이를 힘차게 펴며 케틀벨을 앞으로 보내는 폭발적인 동작으로 하체 후면과 심폐를 함께 단련합니다.',steps:['발은 어깨너비, 케틀벨은 발 앞에 둔다','엉덩이를 뒤로 빼고 케틀벨을 다리 사이로 넘긴다','엉덩이를 강하게 앞으로 밀며 가슴 높이까지 보낸다','팔은 따라올 뿐, 힘은 엉덩이에서 낸다'],sets:3,reps:10,rest:60,tempo:1.1,tip:'자세가 어려운 동작입니다. 데드리프트가 익숙해진 뒤 가벼운 무게로 시작하고, 허리가 아프면 중단',hl:['legs','torso'],cap:['뒤로','앞으로'],k:[{x:-14,t:62,ln:[30,-24],lf:[30,-24],an:[22,22],af:[22,22]},{t:2,ln:[2,-2],lf:[2,-2],an:[88,88],af:[88,88]}],fk:[{aL:[6,-16],aR:[6,-16],lL:[24,-10],lR:[24,-10],sL:[.84,.9],sR:[.84,.9]},{aL:[-50,-50],aR:[-50,-50],uL:[.3,.3],uR:[.3,.3]}]}
+});
+X.v_kpu={...X.b_kpu,sets:2,reps:8,rest:75};
 const VID={};
 [['o_neck'],['s_arm'],['o_cat'],['o_hipf'],['j_abc'],['r_ls'],['o_chsq'],['e_row'],['c_br'],['d_pr'],['h_sp'],['u_su'],['r_calf'],['j_sgb'],['j_wsit'],['k_flam'],['j_eyes'],['u_slb'],['t_split'],['g_ma'],['g_sr'],['r_bk'],['g_bp'],['g_mc'],['c_bd'],['c_db'],['t_er'],['o_wall'],['o_chin'],['o_calf'],['s_ham'],['s_hip'],['o_door'],['o_fig4']].forEach(([b])=>{const e=X[b];if(!e)return;const id='v'+b;X[id]={...e,sets:Math.min(e.sets||1,2),reps:e.reps?Math.max(6,Math.round(e.reps*.8)):e.reps,rest:e.rest?e.rest+15:e.rest};VID[b]=id});
 const V=a=>a.map(b=>VID[b]||b).filter(id=>X[id]);
 const SP=[
 {id:'baseball',name:'야구',cats:[
  {id:'stretch',name:'기본 스트레칭',sub:'매일',ex:['s_arm','s_tsp','s_wgs','s_ham','s_hip','s_cross','s_fore']},
+ {id:'pole',name:'목봉 스트레칭',sub:'운동 전 · 주 3회',ex:['po_pass','po_rot','po_side','po_hinge','po_kb']},
  {id:'throw',name:'송구·투구',sub:'주 2~3회',ex:['p_y','e_d2','p_pp','p_rdl','e_hang','p_sh']},
  {id:'bat',name:'타격',sub:'주 2~3회',ex:['h_sq','h_sp','h_sw','d_wc','h_tw']},
  {id:'core',name:'하체·코어',sub:'주 2~3회',ex:['u_slb','c_br','c_db','c_pl','c_bd','c_sm']},
  {id:'roll',name:'회복 폼롤러',sub:'운동 후',ex:['f_tsp','f_qd','f_cf']}]},
 {id:'body',name:'맨몸',cats:[
  {id:'full',name:'전신 기본',sub:'주 3회',ex:['h_sq','b_pu','h_sp','c_br','c_pl']},
+ {id:'pu',name:'푸시업 단계',sub:'벽 → 무릎 → 일반 · 주 2~3회',ex:['v_wpu','b_kpu','b_pu']},
  {id:'bar',name:'철봉',sub:'주 2~3회',ex:['e_hang','b_pull','b_hkr']},
+ {id:'kb',name:'케틀벨',sub:'주 2~3회 · 가벼운 무게로 시작',ex:['kb_gob','kb_dl','kb_row','kb_press','kb_swing']},
  {id:'dbb',name:'아령·밴드',sub:'주 2~3회',ex:['d_row','d_pr','d_rdl','e_row','d_cu']},
  {id:'core2',name:'코어',sub:'주 3회',ex:['c_db','c_bd','c_sm','u_cr']}]},
 {id:'diet',name:'다이어트',cats:[
@@ -850,7 +876,7 @@ const SP=[
  {id:'mr2',name:'화·금 심폐 루틴',sub:'요일 추천 · 숨이 약간 찰 정도로',days:[2,5],ex:V(['s_arm','r_ls','g_ma','g_sr','r_bk','g_bp','g_ma','o_calf','s_hip'])},
  {id:'mr3',name:'수·토 균형·자세 루틴',sub:'요일 추천 · 천천히 정확하게',days:[3,6],ex:V(['o_cat','j_abc','k_flam','j_eyes','u_slb','c_bd','c_db','o_wall','t_er','o_door'])},
  {id:'mj',name:'아침 관절 깨우기',sub:'매일 · 5분',ex:V(['o_neck','s_arm','o_cat','o_hipf','j_abc','r_ls'])},
- {id:'ms',name:'전신 근력 기본',sub:'주 2~3회',ex:V(['o_chsq','v_wpu','e_row','c_br','d_pr'])},
+ {id:'ms',name:'전신 근력 기본',sub:'주 2~3회',ex:V(['o_chsq','v_wpu','v_kpu','e_row','c_br','d_pr'])},
  {id:'mb',name:'하체·뼈 튼튼',sub:'주 2회',ex:V(['h_sp','u_su','r_calf','j_sgb','j_wsit'])},
  {id:'mbal',name:'균형·민첩',sub:'주 3회 · 짚을 곳 옆에서',ex:V(['k_flam','j_eyes','u_slb','t_split'])},
  {id:'mc',name:'심폐·뱃살',sub:'주 2~3회',ex:V(['g_ma','g_sr','r_bk','g_bp','g_mc'])},
@@ -873,7 +899,7 @@ const $=id=>document.getElementById(id);
 const sn=d=>Math.sin(d*Math.PI/180),cs=d=>Math.cos(d*Math.PI/180);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{window.__hcStore&&window.__hcStore(k)}catch(e){}}};
 /* 앱 버전: 배포할 때마다 이 값을 올립니다 (형식: 큰변화.기능추가.수정, 예 1.0.0 → 1.0.1 → 1.1.0 → 2.0.0). 메인 상단에 v1.0.0 형식으로 표시되고, 배포된 최신 값과 비교해 최신 여부를 알려줍니다 */
-const APP_VER='1.3.3';
+const APP_VER='1.4.0';
 const VER={st:'chk',latest:''};
 const verHtml=()=>VER.st==='new'?`<button id="verUp" aria-label="새 버전이 있습니다. 눌러서 업데이트"><b class="vnew">UPDATE</b><span>v${APP_VER}</span></button>`:`<span class="vtx"><span>v${APP_VER}</span></span>`;
 /* 넓은 화면(제목이 1줄): UPDATE를 버전 왼쪽 한 줄 · 좁은 화면(제목이 2줄 이상): 버전 위에 두 줄 */
@@ -1004,7 +1030,7 @@ const armsOf=j=>[...chain(j.A1),...chain(j.A2),...(j.pr||[]),...(j.pr2||[])];
 const ptsOf=j=>[...coreOf(j),...armsOf(j)];
 const pl=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 const at=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
-const figHTML=lab=>`<div class="fp"><span class="vl">${lab}</span><svg viewBox="0 0 220 200" role="img" aria-label="${lab} 동작 개략도"><rect x="10" y="184" width="200" height="7" rx="3" fill="#123d27"/><ellipse class="shd" cx="110" cy="186" rx="60" ry="4" fill="rgba(0,0,0,.22)"/><g class="gear"></g><line class="band" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><line class="G1" stroke-linecap="round" opacity=".6"/><line class="G2" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9.5"><polyline class="A1"/><polyline class="L1"/><polyline class="T"/><polyline class="L2"/><polyline class="A2"/><line class="P2" stroke-width="5"/><line class="P" stroke-width="5"/><line class="BR" stroke="#9fd0f0" stroke-width="7"/></g><circle class="H" r="10.5" fill="#f4f1ea"/><line class="LB" stroke="#ff4f9a" stroke-width="10" stroke-linecap="round"/><circle class="R" r="8" fill="#2b3036" stroke="#f4f1ea" stroke-width="2"/><line class="PL" stroke="#e0e4e8" stroke-width="7" stroke-linecap="round"/><line class="CB" stroke="#e0e4e8" stroke-width="2.5"/><circle class="D1" r="7" fill="#1c2023" stroke="#f4f1ea" stroke-width="2.2"/><circle class="D2" r="7" fill="#1c2023" stroke="#f4f1ea" stroke-width="2.2"/></svg></div>`;
+const figHTML=lab=>`<div class="fp"><span class="vl">${lab}</span><svg viewBox="0 0 220 200" role="img" aria-label="${lab} 동작 개략도"><rect x="10" y="184" width="200" height="7" rx="3" fill="#123d27"/><ellipse class="shd" cx="110" cy="186" rx="60" ry="4" fill="rgba(0,0,0,.22)"/><g class="gear"></g><line class="band" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><line class="G1" stroke-linecap="round" opacity=".6"/><line class="G2" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9.5"><polyline class="A1"/><polyline class="L1"/><polyline class="T"/><polyline class="L2"/><polyline class="A2"/><line class="P2" stroke-width="5"/><line class="P" stroke-width="5"/><line class="BR" stroke="#9fd0f0" stroke-width="7"/></g><circle class="BC" r="3.6" fill="#ecd7ad" stroke="#a67b3d" stroke-width="1.2" style="display:none"/><circle class="H" r="10.5" fill="#f4f1ea"/><line class="LB" stroke="#ff4f9a" stroke-width="10" stroke-linecap="round"/><circle class="R" r="8" fill="#2b3036" stroke="#f4f1ea" stroke-width="2"/><line class="PL" stroke="#e0e4e8" stroke-width="7" stroke-linecap="round"/><line class="CB" stroke="#e0e4e8" stroke-width="2.5"/><circle class="D1" r="7" fill="#1c2023" stroke="#f4f1ea" stroke-width="2.2"/><circle class="D2" r="7" fill="#1c2023" stroke="#f4f1ea" stroke-width="2.2"/><g class="KB" style="display:none"><path d="M-6.5 5 L-6.5 -7 Q-6.5 -10.5 -3 -10.5 L3 -10.5 Q6.5 -10.5 6.5 -7 L6.5 5" fill="none" stroke="#f4f1ea" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="13" r="11.5" fill="#1c2023" stroke="#f4f1ea" stroke-width="2.4"/><path d="M-6.5 10 A7.5 7.5 0 0 1 -1 5.5" fill="none" stroke="#f4f1ea" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></g></svg></div>`;
 let figs=[];
 function mkFig(el,front,top){const g=c=>el.querySelector('.'+c);
  const f={front,top:!!top||(!!ex.top&&!front),cx:0,bx:null,rx:null,J:front?jF:jS,keys:front?ex.fk:top?ex.tk:ex.k,el};
@@ -1053,6 +1079,7 @@ function mkFig(el,front,top){const g=c=>el.querySelector('.'+c);
   at(g('H'),{cx:j.hd[0],cy:j.hd[1]+dy});
   /* 아령은 손목 끝이 아니라 쥔 손(hand 도구) 끝에 그려 손목 움직임을 따라가게 함 */
   const db=ex.glove||(ex.eq||[]).includes('db'),ho=j.pr&&j.prt==='hand'&&!ex.glove?[j.pr[1][0]-j.pr[0][0],j.pr[1][1]-j.pr[0][1]]:[0,0];
+  {const kb=g('KB'),kq=(ex.eq||[]).includes('kb');if(kq){const h=ex.kb2?[(j.A1[2][0]+j.A2[2][0])/2,(j.A1[2][1]+j.A2[2][1])/2]:j.A2[2],up=ex.kbup;kb.style.display='';kb.setAttribute('transform',`translate(${h[0]} ${h[1]+dy}) scale(1 ${up?-1:1})`)}else kb.style.display='none'}
   [['D1',j.A1[2]],['D2',j.A2[2]]].forEach(([c,hh])=>{const e=g(c);e.style.display=db?'':'none';if(db)at(e,{cx:hh[0]+ho[0],cy:hh[1]+ho[1]+dy,r:ex.glove?8.5:7,fill:ex.glove?'#d23b3b':'#2a2f33'})});
   /* 밴드: 측면은 바닥 고정점까지, 정면은 band.ff로 지정한 발(밟고 있는 발)까지 */
   const b=g('band'),bf=front&&ex.band&&ex.band.ff?j[ex.band.ff][2]:null;if(ex.band&&(!front||bf)){b.style.display='';at(b,{x1:j.A2[2][0],y1:j.A2[2][1]+dy,x2:bf?bf[0]:ex.band.ax+f.cx,y2:bf?bf[1]+dy:FL-ex.band.ay})}else b.style.display='none';
@@ -1063,7 +1090,7 @@ function mkFig(el,front,top){const g=c=>el.querySelector('.'+c);
   const lb=g('LB');if(ex.lb){const P=L=>ex.lb==='knee'?along(L[0],L[1],.8):ex.lb==='shin'?along(L[1],L[2],.45):along(L[1],L[2],.85);const A=P(j.L1),B=P(j.L2);lb.style.display='';at(lb,{x1:A[0],y1:A[1]+dy,x2:B[0]+(Math.abs(B[0]-A[0])<3?4:0),y2:B[1]+dy})}else lb.style.display='none';
   [['P',j.pr,j.prt],['P2',j.pr2,j.prt2]].forEach(([c,pp,t])=>{const pr=g(c);if(pp){pr.style.display='';at(pr,{x1:pp[0][0],y1:pp[0][1]+dy,x2:pp[1][0],y2:pp[1][1]+dy,stroke:t==='racket'?'#e9dcae':t==='bat'?'#c9a06a':t==='towel'?'#9fd0f0':'#f4f1ea','stroke-width':t==='hand'?7:5,opacity:!front&&c==='P2'?.55:1})}else pr.style.display='none'});
   /* bar: 양손으로 잡은 수건. 값은 정면에서 손 바깥으로 삐져나오는 길이 */
-  const br=g('BR');if(ex.bar){const a=j.A1[2],z=j.A2[2],L=Math.hypot(z[0]-a[0],z[1]-a[1])||1,x=front?ex.bar:0,ux=(z[0]-a[0])/L*x,uy=(z[1]-a[1])/L*x;br.style.display='';at(br,{x1:a[0]-ux,y1:a[1]+dy-uy,x2:z[0]+ux,y2:z[1]+dy+uy})}else br.style.display='none'};
+  const br=g('BR'),bc=g('BC');if(ex.polek&&!br.dataset.z){br.dataset.z=1;const P=br.parentNode;P.insertBefore(br,P.firstChild);P.appendChild(g('A1'));P.appendChild(g('A2'));P.parentNode.insertBefore(bc,P)}if(ex.bar){const a=ex.polek?j.L1[1]:j.A1[2],z=ex.polek?j.L2[1]:j.A2[2];if(ex.pole&&!front){let vx=z[0]-a[0],vy=z[1]-a[1];if(vx<0){vx=-vx;vy=-vy}const cx=(a[0]+z[0])/2,cy=(a[1]+z[1])/2+dy,wx=vx+12,wy=vy+5,Lw=Math.hypot(wx,wy)||1,ux=wx/Lw,uy=wy/Lw,hl=Lw/2+9;br.style.display='';at(br,{stroke:'#c9a06a',x1:cx-ux*hl,y1:cy-uy*hl,x2:cx+ux*hl,y2:cy+uy*hl});bc.style.display='';at(bc,{cx:cx+ux*hl,cy:cy+uy*hl})}else{const L=Math.hypot(z[0]-a[0],z[1]-a[1])||1,x=front?ex.bar:0,ux=(z[0]-a[0])/L*x,uy=(z[1]-a[1])/L*x;br.style.display='';bc.style.display='none';at(br,{stroke:ex.pole?'#c9a06a':'#9fd0f0',x1:a[0]-ux,y1:a[1]+dy-uy,x2:z[0]+ux,y2:z[1]+dy+uy})}}else{br.style.display='none';bc.style.display='none'}};
  return f}
 function buildFigs(){const box=$('figs'),v2=ex.fo?'':ex.fk?'정면':ex.tk?'위에서':'';box.className='figs'+(v2?' dual':'');
  box.innerHTML=ex.fo?figHTML('정면'):figHTML('측면')+(v2?figHTML(v2):'');
